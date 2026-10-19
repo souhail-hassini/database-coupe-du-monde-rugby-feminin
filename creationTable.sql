@@ -17,5 +17,6 @@ create table Score(
 	drop_scrore INT CHECK(drop_scrore >= 0),
 	#todo 
 
+	FOREIGN KEY (id_match) REFERENCES Match(id_match) 
 	#clé étrangère vers equipe et match)
 );
