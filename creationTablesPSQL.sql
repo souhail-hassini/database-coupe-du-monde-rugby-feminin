@@ -14,21 +14,42 @@ CREATE TABLE P03_Match (
     
     id_edition INTEGER NOT NULL, 
     id_stade INTEGER NOT NULL, 
+
     FOREIGN KEY (id_edition) REFERENCES P03_Edition(id_edition), 
     FOREIGN KEY (id_stade) REFERENCES P03_Stade(id_stade), 
 
      
 ); 
 
+
+CREATE TABLE P03_Feuille_Match (
+
+    id_match INTEGER NOT NULL, 
+    id_joueuse INTEGER NOT NULL, 
+    titulaire INTEGER NOT NULL, 
+
+    CHECK (titulaire IN (0,1)),
+
+    FOREIGN KEY (id_match) REFERENCES P03_Match (id_match), 
+	FOREIGN KEY (id_joueuse) REFERENCES P03_Joueuse (id_joueuse), 
+    
+	PRIMARY KEY (id_match, id_joueuse)
+
+
+); 
+
 CREATE TABLE P03_Stade (
+
     id_stade INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nom_stade VARCHAR(50) NOT NULL,
     ville_stade VARCHAR(50) NOT NULL,
     capacite_stade INT NOT NULL,
+
     CONSTRAINT chk_capacite_stade CHECK (capacite_stade > 0)
 );
 
 CREATE TABLE P03_Score (
+    
     essais_score INT CHECK (essais_score >= 0),
     transformation_score INT CHECK (transformation_score >= 0),
     penalites_score INT CHECK (penalites_score >= 0),
