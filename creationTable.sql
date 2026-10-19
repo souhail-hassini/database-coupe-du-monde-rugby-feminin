@@ -17,13 +17,11 @@ CREATE TABLE P03_Score(
 	transformation_score INT CHECK(transformation_score >= 0),
 	penalites_score INT CHECK(penalites_score >= 0),
 	drop_scrore INT CHECK(drop_scrore >= 0),
-	id_match INT NOT NULL,
-	FOREIGN KEY (id_match) REFERENCES Match(id_match) 
-	#todo 
+	id_match INT NOT NULL, 
 
 
-	FOREIGN KEY (id_match) REFERENCES Match(id_match)
-	#clé étrangère vers equipe et match
+	FOREIGN KEY (id_match) REFERENCES P03_Match(id_match)
+
 );
 
 
