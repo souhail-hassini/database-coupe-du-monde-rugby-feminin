@@ -1,4 +1,41 @@
 
+CREATE TABLE P03_Stade (
+    id_stade NUMBER PRIMARY KEY,
+    nom_stade VARCHAR2(50) NOT NULL,
+    ville_stade VARCHAR2(50) NOT NULL,
+    capacite_stade NUMBER NOT NULL CHECK (capacite_stade > 0)
+);
+
+
+CREATE TABLE P03_Equipe (
+    id_equipe NUMBER PRIMARY KEY,
+    nom_equipe VARCHAR2(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE P03_Joueuse (
+    id_joueuse NUMBER PRIMARY KEY,
+    nom_joueuse VARCHAR2(100) NOT NULL,
+    prenom_joueuse VARCHAR2(100) NOT NULL,
+    date_naissance DATE NOT NULL,
+    poste VARCHAR2(30) NOT NULL CHECK (poste IN (
+        'pilier',
+        'talonneur',
+        'deuxième ligne',
+        'troisième ligne',
+        'demi de mêlée',
+        'demi d''ouverture',
+        'centre',
+        'ailier',
+        'arrière'
+    )),
+    id_equipe NUMBER NOT NULL REFERENCES P03_Equipe(id_equipe)
+);
+
+CREATE TABLE P03_Edition (
+    id_edition NUMBER PRIMARY KEY,
+    annee_edition NUMBER NOT NULL UNIQUE,
+    pays_edition VARCHAR2(50) NOT NULL
+);
 
 CREATE TABLE P03_Match (
 
@@ -11,16 +48,33 @@ CREATE TABLE P03_Match (
 
     CHECK (REGEXP_LIKE(heure_match, '^([01][0-9]|2[0-3]):[0-5][0-9]$')),
     CHECK (phase_match IN ('poule', 'quart', 'demi-finale', 'match de classement', 'match 3e place', 'finale')),
-    
+
     FOREIGN KEY (id_edition) REFERENCES P03_Edition(id_edition),
     FOREIGN KEY (id_stade) REFERENCES P03_Stade(id_stade)
+);
+
+CREATE TABLE P03_Participation (
+    id_match NUMBER NOT NULL REFERENCES P03_Match(id_match),
+    id_equipe NUMBER NOT NULL REFERENCES P03_Equipe(id_equipe),
+    est_domicile NUMBER(1) NOT NULL CHECK (est_domicile IN (0,1)),
+    PRIMARY KEY (id_match, id_equipe)
+);
+
+CREATE TABLE P03_Score (
+    id_match NUMBER NOT NULL REFERENCES P03_Match(id_match),
+    id_equipe NUMBER NOT NULL REFERENCES P03_Equipe(id_equipe),
+    essais_score NUMBER DEFAULT 0 NOT NULL CHECK (essais_score >= 0),
+    transformation_score NUMBER DEFAULT 0 NOT NULL CHECK (transformation_score >= 0),
+    penalites_score NUMBER DEFAULT 0 NOT NULL CHECK (penalites_score >= 0),
+    drop_score NUMBER DEFAULT 0 NOT NULL CHECK (drop_score >= 0),
+    PRIMARY KEY (id_match, id_equipe)
 );
 
 CREATE TABLE P03_Feuille_match (
 
     id_match NUMBER(10) NOT NULL,
     id_joueuse NUMBER(10) NOT NULL,
-    titulaire NUMBER(1) NOT NULL,   
+    titulaire NUMBER(1) NOT NULL,
 
     CHECK (titulaire IN (0, 1)),
 
