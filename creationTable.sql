@@ -4,17 +4,21 @@ CREATE TABLE P03_Stade(
 	nom_stade VARCHAR(50)NOT NULL,
 	ville_stade VARCHAR(50)NOT NULL,
 	capacite_stade INT  NOT NULL,
-	CONSTRAINT chk_capacite_stade CHECK (capacite_stade > 0) 	
+	CONSTRAINT chk_capacite_stade CHECK (capacite_stade > 0)
 
 );
 
 
 CREATE TABLE P03_Equipe(
+
     id_equipe INT AUTO_INCREMENT PRIMARY KEY,
     nom_equipe VARCHAR(100) UNIQUE NOT NULL
+
 );
 
+
 CREATE TABLE P03_Joueuse(
+
     id_joueuse INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
     nom_joueuse VARCHAR(100) NOT NULL,
     prenom_joueuse VARCHAR(100) NOT NULL,
@@ -33,6 +37,11 @@ CREATE TABLE P03_Joueuse(
     id_equipe INT NOT NULL REFERENCES P03_Equipe(id_equipe)
         );
 
+CREATE TABLE P03_Edition(
+	id_edition INT AUTO_INCREMENT PRIMARY KEY,
+	annee_edition INT NOT NULL UNIQUE,
+	pays_edition VARCHAR(50) NOT NULL
+				);
 
 CREATE TABLE P03_Match (
 
@@ -62,20 +71,14 @@ CREATE TABLE P03_Score(
 );
 
 
-CREATE TABLE P03_Feuille_Match ( 
+CREATE TABLE P03_Feuille_Match (
 
-	titulaire INT NOT NULL, 
-	id_match INT NOT NULL, 
-	id_joueuse INT NOT NULL, 
-	
-	CHECK ( titulaire IN(0,1)), 
-	FOREIGN KEY (id_match) REFERENCES P03_Match (id_match), 
-	FOREIGN KEY (id_joueuse) REFERENCES P03_Joueuse (id_joueuse), 
+	titulaire INT NOT NULL,
+	id_match INT NOT NULL,
+	id_joueuse INT NOT NULL,
+
+	CHECK ( titulaire IN(0,1)),
+	FOREIGN KEY (id_match) REFERENCES P03_Match (id_match),
+	FOREIGN KEY (id_joueuse) REFERENCES P03_Joueuse (id_joueuse),
 	PRIMARY KEY (id_match, id_joueuse)
 );
-
-
-
-
-
-
