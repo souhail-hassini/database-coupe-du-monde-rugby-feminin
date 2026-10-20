@@ -54,20 +54,21 @@ CREATE TABLE P03_Match (
 
 	CHECK (phase_match IN ('Poule','Quart','Demi-Finale','Match-Classement','Match 3e Place','Finale')),
 	FOREIGN KEY (id_edition) REFERENCES P03_Edition(id_edition),
-	FOREIGN KEY (id_stade) REFERENCES P03_Stade(id_stade),
+	FOREIGN KEY (id_stade) REFERENCES P03_Stade(id_stade)
 
 );
 
 CREATE TABLE P03_Score(
-
-	essais_score INT CHECK(essais_score >= 0),
-	transformation_score INT CHECK(transformation_score >= 0),
-	penalites_score INT CHECK(penalites_score >= 0),
-	drop_scrore INT CHECK(drop_scrore >= 0),
     id_match INT NOT NULL,
-    FOREIGN KEY (id_match) REFERENCES P03_Match(id_match)
+    id_equipe INT NOT NULL,
+    essais_score INT NOT NULL DEFAULT 0 CHECK (essais_score >= 0),
+    transformation_score INT NOT NULL DEFAULT 0 CHECK (transformation_score >= 0),
+    penalites_score INT NOT NULL DEFAULT 0 CHECK (penalites_score >= 0),
+    drop_score INT NOT NULL DEFAULT 0 CHECK (drop_score >= 0),
 
-
+    PRIMARY KEY (id_match, id_equipe),
+    FOREIGN KEY (id_match) REFERENCES P03_Match(id_match),
+    FOREIGN KEY (id_equipe) REFERENCES P03_Equipe(id_equipe)
 );
 
 
