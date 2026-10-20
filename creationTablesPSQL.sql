@@ -31,53 +31,63 @@ CREATE  TABLE P03_Joueuse (
     )),
     id_equipe INTEGER NOT NULL REFERENCES P03_Equipe(id_equipe)
 );
-CREATE TABLE P03_Match ( 
 
-    id_match SERIAL PRIMARY KEY, 
-    date_match DATE NOT NULL, 
-    heure_match TIME NOT NULL, 
-    phase_match TIME NOT NULL, 
-    id_edition INTEGER NOT NULL, 
-    id_stade INTEGER NOT NULL, 
-    
-    
-    CHECK (phase_match IN ('Poule','Quart','Demi-Finale','Match-Classement','Match 3e Place','Finale')), 
-    
-    id_edition INTEGER NOT NULL, 
-    id_stade INTEGER NOT NULL, 
+CREATE TABLE P03_Edition (
+    id_edition SERIAL PRIMARY KEY,
+    annee_edition INT NOT NULL UNIQUE,
+    pays_edition VARCHAR(50) NOT NULL
+);
 
-    FOREIGN KEY (id_edition) REFERENCES P03_Edition(id_edition), 
-    FOREIGN KEY (id_stade) REFERENCES P03_Stade(id_stade), 
+CREATE TABLE P03_Match (
+    id_match SERIAL PRIMARY KEY,
+    date_match DATE NOT NULL,
+    heure_match TIME NOT NULL,
+    phase_match VARCHAR(50) NOT NULL,
+    id_edition INTEGER NOT NULL,
+    id_stade INTEGER NOT NULL,
 
-     
-); 
+    CHECK (phase_match IN ('Poule','Quart','Demi-Finale','Match-Classement','Match 3e Place','Finale')),
+
+    FOREIGN KEY (id_edition) REFERENCES P03_Edition(id_edition),
+    FOREIGN KEY (id_stade) REFERENCES P03_Stade(id_stade)
+);
+
+CREATE TABLE P03_Participation (
+    id_match INTEGER NOT NULL,
+    id_equipe INTEGER NOT NULL,
+    est_domicile INTEGER NOT NULL CHECK (est_domicile IN (0,1)),
+
+    PRIMARY KEY (id_match, id_equipe),
+    FOREIGN KEY (id_match) REFERENCES P03_Match(id_match),
+    FOREIGN KEY (id_equipe) REFERENCES P03_Equipe(id_equipe)
+);
 
 CREATE TABLE P03_Score (
+    id_match INTEGER NOT NULL,
+    id_equipe INTEGER NOT NULL,
+    essais_score INT NOT NULL DEFAULT 0 CHECK (essais_score >= 0),
+    transformation_score INT NOT NULL DEFAULT 0 CHECK (transformation_score >= 0),
+    penalites_score INT NOT NULL DEFAULT 0 CHECK (penalites_score >= 0),
+    drop_score INT NOT NULL DEFAULT 0 CHECK (drop_score >= 0),
 
-    essais_score INT CHECK (essais_score >= 0),
-    transformation_score INT CHECK (transformation_score >= 0),
-    penalites_score INT CHECK (penalites_score >= 0),
-    drop_scrore INT CHECK (drop_scrore >= 0),
-
-    id_match INT NOT NULL,
-
-    FOREIGN KEY (id_match) REFERENCES P03_Match(id_match)
+    PRIMARY KEY (id_match, id_equipe),
+    FOREIGN KEY (id_match) REFERENCES P03_Match(id_match),
+    FOREIGN KEY (id_equipe) REFERENCES P03_Equipe(id_equipe)
 );
 
 
 CREATE TABLE P03_Feuille_Match (
 
-    id_match INTEGER NOT NULL, 
-    id_joueuse INTEGER NOT NULL, 
-    titulaire INTEGER NOT NULL, 
+    id_match INTEGER NOT NULL,
+    id_joueuse INTEGER NOT NULL,
+    titulaire INTEGER NOT NULL,
 
     CHECK (titulaire IN (0,1)),
 
-    FOREIGN KEY (id_match) REFERENCES P03_Match (id_match), 
-	FOREIGN KEY (id_joueuse) REFERENCES P03_Joueuse (id_joueuse), 
-    
+    FOREIGN KEY (id_match) REFERENCES P03_Match (id_match),
+	FOREIGN KEY (id_joueuse) REFERENCES P03_Joueuse (id_joueuse),
+
 	PRIMARY KEY (id_match, id_joueuse)
 
 
-); 
-
+);
