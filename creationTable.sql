@@ -58,6 +58,16 @@ CREATE TABLE P03_Match (
 
 );
 
+CREATE TABLE P03_Participation(
+    id_match INT NOT NULL,
+    id_equipe INT NOT NULL,
+    est_domicile INT NOT NULL CHECK (est_domicile IN (0,1)),
+
+    PRIMARY KEY (id_match, id_equipe),
+    FOREIGN KEY (id_match) REFERENCES P03_Match(id_match),
+    FOREIGN KEY (id_equipe) REFERENCES P03_Equipe(id_equipe)
+);
+
 CREATE TABLE P03_Score(
     id_match INT NOT NULL,
     id_equipe INT NOT NULL,
