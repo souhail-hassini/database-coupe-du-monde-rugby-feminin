@@ -49,14 +49,14 @@ CREATE TABLE P03_Match (
 	date_match DATE NOT NULL,
 	heure_match TIME NOT NULL,
     phase_match VARCHAR(50) NOT NULL,
-	id_edition INT NOT NULL,
+    id_edition BIGINT UNSIGNED NOT NULL,
 	id_stade INT NOT NULL,
 
 	CHECK (phase_match IN ('Poule','Quart','Demi-Finale','Match-Classement','Match 3e Place','Finale')),
 	FOREIGN KEY (id_edition) REFERENCES P03_Edition(id_edition),
 	FOREIGN KEY (id_stade) REFERENCES P03_Stade(id_stade)
 
-);
+) ;
 
 CREATE TABLE P03_Participation(
     id_match INT NOT NULL,
@@ -66,7 +66,7 @@ CREATE TABLE P03_Participation(
     PRIMARY KEY (id_match, id_equipe),
     FOREIGN KEY (id_match) REFERENCES P03_Match(id_match),
     FOREIGN KEY (id_equipe) REFERENCES P03_Equipe(id_equipe)
-);
+) ;
 
 CREATE TABLE P03_Score(
     id_match INT NOT NULL,
