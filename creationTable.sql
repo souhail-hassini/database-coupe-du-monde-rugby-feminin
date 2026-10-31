@@ -1,8 +1,6 @@
 
 SET NAMES 'utf8';
 
-SET NAMES 'utf8';
-
 -- Suppression des anciennes tables 
 
 DROP VIEW  IF EXISTS V_Score_Total;
