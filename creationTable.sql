@@ -1,3 +1,23 @@
+
+SET NAMES 'utf8';
+
+SET NAMES 'utf8';
+
+-- Suppression des anciennes tables 
+
+DROP VIEW  IF EXISTS V_Score_Total;
+DROP TABLE IF EXISTS P03_Feuille_Match;
+DROP TABLE IF EXISTS P03_Score;
+DROP TABLE IF EXISTS P03_Classement;
+DROP TABLE IF EXISTS P03_Participation;
+DROP TABLE IF EXISTS P03_;
+DROP TABLE IF EXISTS P03_Match;
+DROP TABLE IF EXISTS P03_Joueuse;
+DROP TABLE IF EXISTS P03_Edition;
+DROP TABLE IF EXISTS P03_Equipe;
+DROP TABLE IF EXISTS P03_Stade;
+
+
 CREATE TABLE P03_Stade(
 
 	id_stade INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
@@ -22,7 +42,7 @@ CREATE TABLE P03_Joueuse(
     id_joueuse INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
     nom_joueuse VARCHAR(100) NOT NULL,
     prenom_joueuse VARCHAR(100) NOT NULL,
-    date_naissance DATE NOT NULL,
+    date_naissance DATE NULL,
     poste VARCHAR(30) NOT NULL CHECK (poste IN (
         'pilier',
         'talonneur',
@@ -34,13 +54,17 @@ CREATE TABLE P03_Joueuse(
         'ailier',
         'arrière'
     )),
-    id_equipe INT NOT NULL REFERENCES P03_Equipe(id_equipe)
+
+    id_equipe INT NOT NULL, 
+    FOREIGN KEY (id_equipe) REFERENCES P03_Equipe(id_equipe)
+
         );
 
 CREATE TABLE P03_Edition(
+
 	id_edition INT AUTO_INCREMENT PRIMARY KEY,
-	annee_edition INT NOT NULL UNIQUE,
-	pays_edition VARCHAR(50) NOT NULL
+	annee_edition INT NOT NULL UNIQUE  CHECK (annee_edition >= 1991),
+	pays_hote VARCHAR(50) NOT NULL
 				);
 
 CREATE TABLE P03_Match (
@@ -49,37 +73,55 @@ CREATE TABLE P03_Match (
 	date_match DATE NOT NULL,
 	heure_match TIME NOT NULL,
     phase_match VARCHAR(50) NOT NULL,
-    id_edition BIGINT UNSIGNED NOT NULL,
+    id_edition INT NOT NULL,
 	id_stade INT NOT NULL,
 
-	CHECK (phase_match IN ('Poule','Quart','Demi-Finale','Match-Classement','Match 3e Place','Finale')),
+	CHECK (phase_match IN ('poule','quart','demi-finale','match de classement','match 3e place','finale')),
 	FOREIGN KEY (id_edition) REFERENCES P03_Edition(id_edition),
 	FOREIGN KEY (id_stade) REFERENCES P03_Stade(id_stade)
 
 ) ;
 
-CREATE TABLE P03_Participation(
-    id_match INT NOT NULL,
-    id_equipe INT NOT NULL,
-    est_domicile INT NOT NULL CHECK (est_domicile IN (0,1)),
+CREATE TABLE P03_Classement(
 
-    PRIMARY KEY (id_match, id_equipe),
-    FOREIGN KEY (id_match) REFERENCES P03_Match(id_match),
+    id_edition INT NOT NULL,
+    id_equipe INT NOT NULL,
+    lettre_poule CHAR(1) NOT NULL CHECK (lettre_poule IN ('A', 'B', 'C', 'D')),
+    pts_poule INT NOT NULL CHECK (pts_poule >= 0),
+    pos_poule INT NOT NULL CHECK (pos_poule >= 1),
+    pos_generale INT NULL CHECK (pos_generale >= 1),
+
+    PRIMARY KEY (id_edition, id_equipe),
+    UNIQUE (id_edition, lettre_poule, pos_poule),
+    FOREIGN KEY (id_edition) REFERENCES P03_Edition(id_edition),
     FOREIGN KEY (id_equipe) REFERENCES P03_Equipe(id_equipe)
+
 ) ;
 
 CREATE TABLE P03_Score(
+
     id_match INT NOT NULL,
     id_equipe INT NOT NULL,
-    essais_score INT NOT NULL DEFAULT 0 CHECK (essais_score >= 0),
-    transformation_score INT NOT NULL DEFAULT 0 CHECK (transformation_score >= 0),
-    penalites_score INT NOT NULL DEFAULT 0 CHECK (penalites_score >= 0),
-    drop_score INT NOT NULL DEFAULT 0 CHECK (drop_score >= 0),
+    essais INT NOT NULL DEFAULT 0 CHECK (essais>= 0),
+    transformations INT NOT NULL DEFAULT 0 CHECK (transformations >= 0),
+    penalites INT NOT NULL DEFAULT 0 CHECK (penalites >= 0),
+    drops INT NOT NULL DEFAULT 0 CHECK (drops >= 0),
 
+    CHECK (transformations <= essais),
     PRIMARY KEY (id_match, id_equipe),
     FOREIGN KEY (id_match) REFERENCES P03_Match(id_match),
     FOREIGN KEY (id_equipe) REFERENCES P03_Equipe(id_equipe)
 );
+
+-- Score total (dérivé, donc calculé et non stocké) ; l'essai valait 4 points en 1991
+
+CREATE VIEW V_Score_Total AS
+SELECT s.id_match, s.id_equipe, s.essais, s.transformations, s.penalites, s.drops,
+       CASE WHEN e.annee_edition < 1992 THEN 4 ELSE 5 END * s.essais
+       + 2 * s.transformations + 3 * s.penalites + 3 * s.drops AS score
+FROM P03_Score s
+JOIN P03_Match   m ON m.id_match   = s.id_match
+JOIN P03_Edition e ON e.id_edition = m.id_edition;
 
 
 CREATE TABLE P03_Feuille_Match (
