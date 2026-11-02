@@ -1395,7 +1395,6 @@ INSERT ALL
     INTO P03_Joueuse (nom_joueuse, prenom_joueuse, date_naissance, poste, id_equipe) VALUES ('del Pan', 'Ángela', DATE '1985-04-19', 'troisième ligne', 8)
 SELECT 1 FROM DUAL;
 
-=
 -- JOUEUSES 2017
 
 INSERT ALL
@@ -2918,6 +2917,8 @@ INTO P03_Joueuse VALUES ('Vucaj', 'Tilly', DATE '2005-11-03', 'deuxième ligne',
 
 SELECT 1 FROM DUAL;
 
+-- Russie (id_equipe = 20)
+
 INSERT ALL
     -- Participation 1994
     INTO P03_Joueuse VALUES (DEFAULT, 'Baranova', 'E.', NULL, 'troisième ligne', 20)
@@ -2961,6 +2962,8 @@ INSERT ALL
     INTO P03_Joueuse VALUES (DEFAULT, 'Zagaderchuk', 'Natalia', DATE '1975-12-21', 'demi de mêlée', 20)
     INTO P03_Joueuse VALUES (DEFAULT, 'Zaikina', 'Elena', DATE '1969-06-30', 'demi d''ouverture', 20)
 SELECT 1 FROM DUAL;
+
+-- Samoa (id_equipe = 21)
 
 INSERT ALL
     -- Participation 2002
@@ -3065,6 +3068,9 @@ INSERT ALL
     INTO P03_Joueuse VALUES (DEFAULT, 'Wright-Akeli', 'Karla', DATE '2001-09-15', 'arrière', 21)
 SELECT 1 FROM DUAL;
 
+
+-- Suède (id_equipe = 23)
+
 INSERT ALL
     -- Participation 1991
     INTO P03_Joueuse VALUES (DEFAULT, 'Ahlstrom', 'Britt', DATE '1964-08-16', 'troisième ligne', 23)
@@ -3146,6 +3152,8 @@ INSERT ALL
     INTO P03_Joueuse VALUES (DEFAULT, 'Åkerman', 'Sara', DATE '1980-05-13', 'talonneur', 23)
     INTO P03_Joueuse VALUES (DEFAULT, 'Österberg', 'Elisabeth', DATE '1977-10-09', 'troisième ligne', 23)
 SELECT 1 FROM DUAL;
+
+-- URSS (id_equipe = 24)
 
 INSERT ALL
     -- Participation 1991
