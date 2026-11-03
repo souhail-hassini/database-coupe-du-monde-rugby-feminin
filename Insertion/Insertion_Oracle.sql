@@ -1,3 +1,6 @@
+-- Ignorer le & dans la 108 éme ligne Brighton & Hove
+
+SET DEFINE OFF 
 
 -- alimentation de la table Edition Walid
 
