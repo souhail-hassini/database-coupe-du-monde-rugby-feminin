@@ -17,7 +17,7 @@ INTO P03_Edition (id_edition, annee_edition,pays_hote) VALUES (9,2022,'Nouvelle-
 INTO P03_Edition (id_edition, annee_edition,pays_hote) VALUES (10,2025,'Angleterre')
 SELECT * FROM dual;
 
--- Alimentation de la table Equipe
+-- Alimentation de la table Equipe Chiraz
 
 INSERT ALL
     INTO P03_Equipe (id_equipe, nom_equipe) VALUES (1,'Afrique du Sud')
@@ -512,7 +512,7 @@ INSERT ALL
 SELECT * FROM dual;
 
 
--- Alimentation de la table Joueuse (
+-- Alimentation de la table Joueuse Chiraz (
 
 INSERT ALL
   INTO P03_Joueuse (id_joueuse, nom_joueuse, prenom_joueuse, date_naissance, poste, id_equipe) VALUES (1, 'Adlem', 'Wendy', NULL, 'deuxième ligne', 1)
