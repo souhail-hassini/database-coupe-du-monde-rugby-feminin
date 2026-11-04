@@ -396,26 +396,26 @@ INTO P03_Match VALUES (208, TO_DATE('2017-08-09', 'YYYY-MM-DD'), '14:30:00', 'po
 INTO P03_Match VALUES (209, TO_DATE('2017-08-09', 'YYYY-MM-DD'), '17:00:00', 'poule', 8, 27)
 INTO P03_Match VALUES (210, TO_DATE('2017-08-09', 'YYYY-MM-DD'), '17:15:00', 'poule', 8, 28) 
 INTO P03_Match VALUES (211, TO_DATE('2017-08-09', 'YYYY-MM-DD'), '19:30:00', 'poule', 8, 27)
-INTO P03_Match VALUES (212, TO_DATE('2017-08-09', 'YYYY-MM-DD'), '19:45:00', 'poule', 8, 28) -- France vs Japon (Queen's University, Belfast)
+INTO P03_Match VALUES (212, TO_DATE('2017-08-09', 'YYYY-MM-DD'), '19:45:00', 'poule', 8, 28) 
 INTO P03_Match VALUES (213, TO_DATE('2017-08-13', 'YYYY-MM-DD'), '12:00:00', 'poule', 8, 27)
 INTO P03_Match VALUES (214, TO_DATE('2017-08-13', 'YYYY-MM-DD'), '14:30:00', 'poule', 8, 27)
-INTO P03_Match VALUES (215, TO_DATE('2017-08-13', 'YYYY-MM-DD'), '14:30:00', 'poule', 8, 28) -- Canada vs Galles (Queen's University, Belfast)
+INTO P03_Match VALUES (215, TO_DATE('2017-08-13', 'YYYY-MM-DD'), '14:30:00', 'poule', 8, 28) 
 INTO P03_Match VALUES (216, TO_DATE('2017-08-13', 'YYYY-MM-DD'), '17:00:00', 'poule', 8, 27)
-INTO P03_Match VALUES (217, TO_DATE('2017-08-13', 'YYYY-MM-DD'), '17:15:00', 'poule', 8, 28) -- France vs Australie (Queen's University, Belfast)
+INTO P03_Match VALUES (217, TO_DATE('2017-08-13', 'YYYY-MM-DD'), '17:15:00', 'poule', 8, 28) 
 INTO P03_Match VALUES (218, TO_DATE('2017-08-13', 'YYYY-MM-DD'), '19:45:00', 'poule', 8, 27)
 INTO P03_Match VALUES (219, TO_DATE('2017-08-17', 'YYYY-MM-DD'), '12:00:00', 'poule', 8, 27)
-INTO P03_Match VALUES (220, TO_DATE('2017-08-17', 'YYYY-MM-DD'), '12:00:00', 'poule', 8, 28) -- Pays de Galles vs Hong Kong (Queen's University, Belfast)
+INTO P03_Match VALUES (220, TO_DATE('2017-08-17', 'YYYY-MM-DD'), '12:00:00', 'poule', 8, 28) 
 INTO P03_Match VALUES (221, TO_DATE('2017-08-17', 'YYYY-MM-DD'), '14:30:00', 'poule', 8, 27)
-INTO P03_Match VALUES (222, TO_DATE('2017-08-17', 'YYYY-MM-DD'), '14:30:00', 'poule', 8, 28) -- Australie vs Japon (Queen's University, Belfast)
+INTO P03_Match VALUES (222, TO_DATE('2017-08-17', 'YYYY-MM-DD'), '14:30:00', 'poule', 8, 28) 
 INTO P03_Match VALUES (223, TO_DATE('2017-08-17', 'YYYY-MM-DD'), '17:00:00', 'poule', 8, 27)
 INTO P03_Match VALUES (224, TO_DATE('2017-08-17', 'YYYY-MM-DD'), '19:45:00', 'poule', 8, 27)
     -- Demi-finales et matchs de classement (22 août 2017)
 INTO P03_Match VALUES (225, TO_DATE('2017-08-22', 'YYYY-MM-DD'), '13:00:00', 'demi-finale', 8, 26)
 INTO P03_Match VALUES (226, TO_DATE('2017-08-22', 'YYYY-MM-DD'), '17:00:00', 'demi-finale', 8, 26)
 INTO P03_Match VALUES (227, TO_DATE('2017-08-22', 'YYYY-MM-DD'), '12:00:00', 'match de classement', 8, 26)
-INTO P03_Match VALUES (228, TO_DATE('2017-08-22', 'YYYY-MM-DD'), '14:30:00', 'match de classement', 8, 28) -- Places 5-8 : Irlande vs Australie (Queen's University)
-INTO P03_Match VALUES (229, TO_DATE('2017-08-22', 'YYYY-MM-DD'), '12:00:00', 'match de classement', 8, 28) -- Espagne vs Hong Kong (9e-12e place, Queen's Univ. - id = 28)
-INTO P03_Match VALUES (230, TO_DATE('2017-08-22', 'YYYY-MM-DD'), '14:30:00', 'match de classement', 8, 28) -- Italie vs Japon (9e-12e place, Queen's Univ.)
+INTO P03_Match VALUES (228, TO_DATE('2017-08-22', 'YYYY-MM-DD'), '14:30:00', 'match de classement', 8, 28) 
+INTO P03_Match VALUES (229, TO_DATE('2017-08-22', 'YYYY-MM-DD'), '12:00:00', 'match de classement', 8, 28) 
+INTO P03_Match VALUES (230, TO_DATE('2017-08-22', 'YYYY-MM-DD'), '14:30:00', 'match de classement', 8, 28) 
     -- Finales et matchs de classement finaux (26 août 2017)
 INTO P03_Match VALUES (231, TO_DATE('2017-08-26', 'YYYY-MM-DD'), '11:30:00', 'match de classement', 8, 27)
 INTO P03_Match VALUES (232, TO_DATE('2017-08-26', 'YYYY-MM-DD'), '14:00:00', 'match de classement', 8, 27)
@@ -512,7 +512,7 @@ INTO P03_Match VALUES (298, TO_DATE('1998-05-15', 'YYYY-MM-DD'), '16:00:00', 'ma
 SELECT * FROM dual;
 
 
--- Alimentation de la table Joueuse Chiraz (
+-- Alimentation de la table Joueuse Chiraz 
 
 INSERT ALL
 INTO P03_Joueuse VALUES (1, 'Adlem', 'Wendy', NULL, 'deuxième ligne', 1)
@@ -3009,7 +3009,7 @@ INTO P03_Joueuse VALUES (2419, 'Zakharova', 'Larisa', NULL, 'pilier', 24)
 INTO P03_Joueuse VALUES (2420, 'Zvyagina', 'Natalia', NULL, 'demi de mêlée', 24)
 SELECT 1 FROM DUAL;
 
---Alimentation Classement
+--Alimentation Classement Walid 
 
 -- Édition 1991
 INSERT ALL
@@ -3183,7 +3183,7 @@ INTO P03_Classement VALUES (10, 14, 'D', 7, 3, 10)
 INTO P03_Classement VALUES (10, 5, 'D', 0, 4, 15)
 SELECT * FROM dual;
 
--- Alimentation de la table Score 
+-- Alimentation de la table Score Louka 
 
 -- Édition 1991
 INSERT ALL
@@ -4120,7 +4120,7 @@ INTO P03_Score VALUES (294,6,1,1,2,0)
 SELECT 1 FROM DUAL;
 
 
--- Alimentation de Feuille_Match
+-- Alimentation de Feuille_Match Souhail
 
 
 -- Match 1 : Nouvelle-Zélande vs Canada (poule, 1991-04-06)
