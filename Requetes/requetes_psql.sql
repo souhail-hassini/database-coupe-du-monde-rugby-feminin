@@ -18,7 +18,7 @@ WHERE j.id_equipe = e.id_equipe;
 
 -- QUESTION 3
 
--- 3 UNION : liste les pays qui ont organisé ou remporté une édition, sans doublon, pour mesurer le poids des nations dans la compétition.
+-- A UNION : liste les pays qui ont organisé ou remporté une édition, sans doublon, pour mesurer le poids des nations dans la compétition.
 
 SELECT pays_hote AS pays
 FROM P03_Edition
@@ -28,6 +28,31 @@ FROM P03_Equipe q
 JOIN P03_Classement c ON c.id_equipe = q.id_equipe
 WHERE c.pos_generale = 1
 ORDER BY pays;
+
+-- B INTERSECT : liste les pays qui ont à la fois organisé et remporté une édition, pour repérer ceux qui ont gagné chez eux.
+SELECT pays_hote AS pays
+FROM P03_Edition
+INTERSECT
+SELECT q.nom_equipe
+FROM P03_Equipe q
+JOIN P03_Classement c ON c.id_equipe = q.id_equipe
+WHERE c.pos_generale = 1
+ORDER BY pays;
+
+-- C  EXCEPT : liste les équipes de l'édition 2025 absentes de 1991, pour identifier les nouvelles nations arrivées dans la compétition.
+
+SELECT q.nom_equipe
+FROM P03_Equipe q
+JOIN P03_Classement c ON c.id_equipe = q.id_equipe
+JOIN P03_Edition e ON e.id_edition = c.id_edition
+WHERE e.annee_edition = 2025
+EXCEPT
+SELECT q.nom_equipe
+FROM P03_Equipe q
+JOIN P03_Classement c ON c.id_equipe = q.id_equipe
+JOIN P03_Edition e ON e.id_edition = c.id_edition
+WHERE e.annee_edition = 1991
+ORDER BY nom_equipe;
 
 -- QUESTION 4
 
