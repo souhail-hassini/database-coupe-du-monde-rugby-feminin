@@ -1,4 +1,4 @@
-  SET NAMES 'utf8'; 
+ SET NAMES 'utf8';
 
 -- Alimentation de la table Edition Walid 
 
