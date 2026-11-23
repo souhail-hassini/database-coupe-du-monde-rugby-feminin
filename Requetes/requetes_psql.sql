@@ -1,3 +1,5 @@
+--QUESTION 1
+
 -- 1 REGEXP : affiche les 19 joueuses dont le prénom est réduit à des initiales (ex. « E. »), données incomplètes à compléter car les sources n'indiquent que l'initiale.
 
 SELECT nom_joueuse, prenom_joueuse, id_equipe
@@ -5,12 +7,29 @@ FROM P03_Joueuse
 WHERE prenom_joueuse ~ '^[A-Z]\.( [A-Z]\.)*$'
 ORDER BY id_equipe, nom_joueuse;
 
+-- QUESTION 2
+
 -- 2-C Requete produit cartesien, Objectif : afficher les joueuses et leur équipe.
 
 SELECT j.nom_joueuse, j.prenom_joueuse, e.nom_equipe
 FROM P03_Joueuse j
 CROSS JOIN P03_Equipe e
 WHERE j.id_equipe = e.id_equipe;
+
+-- QUESTION 3
+
+-- 3 UNION : liste les pays qui ont organisé ou remporté une édition, sans doublon, pour mesurer le poids des nations dans la compétition.
+
+SELECT pays_hote AS pays
+FROM P03_Edition
+UNION
+SELECT q.nom_equipe
+FROM P03_Equipe q
+JOIN P03_Classement c ON c.id_equipe = q.id_equipe
+WHERE c.pos_generale = 1
+ORDER BY pays;
+
+-- QUESTION 4
 
 -- 4-B Sous-requete Where avec IN, Objectif : afficher les joueuses appartenant à une équipe ayant terminé première de sa poule lors d'au moins une édition de la compétition.
 

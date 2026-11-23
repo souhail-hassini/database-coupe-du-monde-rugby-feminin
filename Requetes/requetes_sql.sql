@@ -16,27 +16,7 @@ FROM P03_Joueuse j
 CROSS JOIN P03_Equipe e
 WHERE j.id_equipe = e.id_equipe;
 
--- 4-B Sous-requete Where avec IN, Objectif : afficher les joueuses appartenant à une équipe ayant terminé première de sa poule lors d'au moins une édition de la compétition.
 
-SELECT nom_joueuse, prenom_joueuse
-FROM P03_Joueuse
-WHERE id_equipe IN (
-    SELECT id_equipe
-    FROM P03_Classement
-    WHERE pos_poule = 1
-);
-
--- 4-G Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
-
-SELECT c1.id_equipe, c1.id_edition, c1.pts_poule
-FROM P03_Classement c1
-WHERE c1.pts_poule > ALL (
-    SELECT c2.pts_poule
-    FROM P03_Classement c2
-    WHERE c2.id_edition = c1.id_edition
-      AND c2.lettre_poule = c1.lettre_poule
-      AND c2.id_equipe <> c1.id_equipe
-);
 
 -- QUESTION 3
 
@@ -76,3 +56,27 @@ JOIN P03_Classement c ON c.id_equipe = q.id_equipe
 JOIN P03_Edition e ON e.id_edition = c.id_edition
 WHERE e.annee_edition = 1991
 ORDER BY nom_equipe;
+
+-- QUESTION 4
+
+-- 4-B Sous-requete Where avec IN, Objectif : afficher les joueuses appartenant à une équipe ayant terminé première de sa poule lors d'au moins une édition de la compétition.
+
+SELECT nom_joueuse, prenom_joueuse
+FROM P03_Joueuse
+WHERE id_equipe IN (
+    SELECT id_equipe
+    FROM P03_Classement
+    WHERE pos_poule = 1
+);
+
+-- 4-G Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
+
+SELECT c1.id_equipe, c1.id_edition, c1.pts_poule
+FROM P03_Classement c1
+WHERE c1.pts_poule > ALL (
+    SELECT c2.pts_poule
+    FROM P03_Classement c2
+    WHERE c2.id_edition = c1.id_edition
+      AND c2.lettre_poule = c1.lettre_poule
+      AND c2.id_equipe <> c1.id_equipe
+);
