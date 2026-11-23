@@ -1,7 +1,4 @@
--- 1. REGEXP
--- Rôle : afficher les joueuses dont le prénom est réduit à des initiales (ex. « E. »).
--- Utilité : repérer les 19 données incomplètes (joueuses russes et samoanes) pour les compléter,
--- car les listes d'effectifs publiées dont elles viennent n'indiquent que l'initiale du prénom.
+-- 1. REGEXP : affiche les 19 joueuses dont le prénom est réduit à des initiales (ex. « E. »), données incomplètes à compléter car les sources n'indiquent que l'initiale.
 
 SELECT nom_joueuse, prenom_joueuse, id_equipe
 FROM P03_Joueuse
@@ -10,6 +7,7 @@ ORDER BY id_equipe, nom_joueuse;
 
 -- 2-C)requete produit cartesien
 -- Objectif : afficher les joueuses et leur équipe.
+
 SELECT j.nom_joueuse, j.prenom_joueuse, e.nom_equipe
 FROM P03_Joueuse j
 CROSS JOIN P03_Equipe e
@@ -17,6 +15,7 @@ WHERE j.id_equipe = e.id_equipe;
 
 -- 4-b)sous-requete Where avec IN
 -- Objectif : afficher les joueuses appartenant à une équipe ayant terminé première de sa poule lors d'au moins une édition de la compétition.
+
 SELECT nom_joueuse, prenom_joueuse
 FROM P03_Joueuse
 WHERE id_equipe IN (
@@ -27,6 +26,7 @@ WHERE id_equipe IN (
 
 -- 4-g)sous-requete avec ALL
 -- Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
+
 SELECT c1.id_equipe, c1.id_edition, c1.pts_poule
 FROM P03_Classement c1
 WHERE c1.pts_poule > ALL (
