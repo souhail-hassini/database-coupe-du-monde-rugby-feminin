@@ -16,7 +16,7 @@ FROM P03_Joueuse j
 CROSS JOIN P03_Equipe e
 WHERE j.id_equipe = e.id_equipe;
 
--- 4-b Sous-requete Where avec IN, Objectif : afficher les joueuses appartenant à une équipe ayant terminé première de sa poule lors d'au moins une édition de la compétition.
+-- 4-B Sous-requete Where avec IN, Objectif : afficher les joueuses appartenant à une équipe ayant terminé première de sa poule lors d'au moins une édition de la compétition.
 
 SELECT nom_joueuse, prenom_joueuse
 FROM P03_Joueuse
@@ -26,7 +26,7 @@ WHERE id_equipe IN (
     WHERE pos_poule = 1
 );
 
--- 4-g Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
+-- 4-G Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
 
 SELECT c1.id_equipe, c1.id_edition, c1.pts_poule
 FROM P03_Classement c1
@@ -40,7 +40,7 @@ WHERE c1.pts_poule > ALL (
 
 -- QUESTION 3
 
--- 3 UNION : liste les pays qui ont organisé ou remporté une édition, sans doublon, pour mesurer le poids des nations dans la compétition.
+-- A UNION : liste les pays qui ont organisé ou remporté une édition, sans doublon, pour mesurer le poids des nations dans la compétition.
 
 SELECT pays_hote AS pays
 FROM P03_Edition
@@ -51,7 +51,7 @@ JOIN P03_Classement c ON c.id_equipe = q.id_equipe
 WHERE c.pos_generale = 1
 ORDER BY pays;
 
--- 3 INTERSECT : liste les pays qui ont à la fois organisé et remporté une édition, pour repérer ceux qui ont gagné chez eux.
+-- B INTERSECT : liste les pays qui ont à la fois organisé et remporté une édition, pour repérer ceux qui ont gagné chez eux.
 
 SELECT pays_hote AS pays
 FROM P03_Edition
@@ -62,3 +62,17 @@ JOIN P03_Classement c ON c.id_equipe = q.id_equipe
 WHERE c.pos_generale = 1
 ORDER BY pays; 
 
+-- C EXCEPT  : liste les équipes de l'édition 2025 absentes de 1991, pour identifier les nouvelles nations arrivées dans la compétition.
+
+SELECT q.nom_equipe
+FROM P03_Equipe q
+JOIN P03_Classement c ON c.id_equipe = q.id_equipe
+JOIN P03_Edition e ON e.id_edition = c.id_edition
+WHERE e.annee_edition = 2025
+EXCEPT
+SELECT q.nom_equipe
+FROM P03_Equipe q
+JOIN P03_Classement c ON c.id_equipe = q.id_equipe
+JOIN P03_Edition e ON e.id_edition = c.id_edition
+WHERE e.annee_edition = 1991
+ORDER BY nom_equipe;

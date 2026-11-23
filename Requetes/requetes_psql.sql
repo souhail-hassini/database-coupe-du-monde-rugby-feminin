@@ -12,7 +12,7 @@ FROM P03_Joueuse j
 CROSS JOIN P03_Equipe e
 WHERE j.id_equipe = e.id_equipe;
 
--- 4-b Sous-requete Where avec IN, Objectif : afficher les joueuses appartenant à une équipe ayant terminé première de sa poule lors d'au moins une édition de la compétition.
+-- 4-B Sous-requete Where avec IN, Objectif : afficher les joueuses appartenant à une équipe ayant terminé première de sa poule lors d'au moins une édition de la compétition.
 
 SELECT nom_joueuse, prenom_joueuse
 FROM P03_Joueuse
@@ -22,7 +22,7 @@ WHERE id_equipe IN (
     WHERE pos_poule = 1
 );
 
--- 4-g Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
+-- 4-G Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
 
 SELECT c1.id_equipe, c1.id_edition, c1.pts_poule
 FROM P03_Classement c1
