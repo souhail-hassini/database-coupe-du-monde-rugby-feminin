@@ -5,14 +5,14 @@ FROM P03_Joueuse
 WHERE prenom_joueuse ~ '^[A-Z]\.( [A-Z]\.)*$'
 ORDER BY id_equipe, nom_joueuse;
 
--- 2-C)requete produit cartesien, Objectif : afficher les joueuses et leur équipe.
+-- 2-C Requete produit cartesien, Objectif : afficher les joueuses et leur équipe.
 
 SELECT j.nom_joueuse, j.prenom_joueuse, e.nom_equipe
 FROM P03_Joueuse j
 CROSS JOIN P03_Equipe e
 WHERE j.id_equipe = e.id_equipe;
 
--- 4-b)sous-requete Where avec IN, Objectif : afficher les joueuses appartenant à une équipe ayant terminé première de sa poule lors d'au moins une édition de la compétition.
+-- 4-b Sous-requete Where avec IN, Objectif : afficher les joueuses appartenant à une équipe ayant terminé première de sa poule lors d'au moins une édition de la compétition.
 
 SELECT nom_joueuse, prenom_joueuse
 FROM P03_Joueuse
@@ -22,7 +22,7 @@ WHERE id_equipe IN (
     WHERE pos_poule = 1
 );
 
--- 4-g)sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
+-- 4-g Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
 
 SELECT c1.id_equipe, c1.id_edition, c1.pts_poule
 FROM P03_Classement c1
