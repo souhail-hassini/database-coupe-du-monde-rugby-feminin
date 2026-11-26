@@ -157,7 +157,8 @@ WHERE c1.pts_poule > ALL (
 
 QUESTION 5 
 
--- 5-a Version jointure : affiche les 245 joueuses titulaires dans au moins une finale, utile pour repérer les joueuses de finale ; DISTINCT est nécessaire car une joueuse titulaire de plusieurs finales apparaîtrait plusieurs fois (300 lignes avant élimination des doublons).
+-- 5-A Version jointure : affiche les 245 joueuses titulaires dans au moins une finale, utile pour repérer les joueuses de finale ; 
+-- DISTINCT est nécessaire car une joueuse titulaire de plusieurs finales apparaîtrait plusieurs fois (300 lignes avant élimination des doublons).
 
 SELECT DISTINCT J.id_joueuse, J.nom_joueuse, J.prenom_joueuse
 FROM P03_Joueuse J
@@ -166,3 +167,21 @@ FROM P03_Joueuse J
 WHERE F.titulaire = 1
   AND M.phase_match = 'finale'
 ORDER BY J.nom_joueuse, J.prenom_joueuse;
+
+-- 5-B Version sous-requête (IN) : même résultat (245 joueuses) sans DISTINCT, car chaque joueuse est testée une seule fois.
+
+SELECT J.id_joueuse, J.nom_joueuse, J.prenom_joueuse
+FROM P03_Joueuse J
+WHERE J.id_joueuse IN (SELECT F.id_joueuse
+                       FROM P03_Feuille_Match F
+                         INNER JOIN P03_Match M ON M.id_match = F.id_match
+                       WHERE F.titulaire = 1
+                         AND M.phase_match = 'finale')
+ORDER BY J.nom_joueuse, J.prenom_joueuse;
+
+-- 5-C Quelle requête est la plus efficace ?
+
+-- La sous-requête (5-b) est plus adaptée : l'optimiseur la transforme en semi-jointure (PostgreSQL : Hash Semi Join), qui s'arrête dès qu'une correspondance est trouvée pour une joueuse et ne produit que 245 lignes.
+-- La jointure (5-a) produit d'abord 300 lignes (une par joueuse et par finale jouée), puis doit éliminer les doublons avec DISTINCT, ce qui ajoute une étape de tri ou de hachage.
+-- Sur cette petite base les temps sont quasi identiques (environ 0,7 ms chacune sous PostgreSQL) ; l'écart se creuserait avec de gros volumes.
+-- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase) ; la sous-requête ne le permet pas.
