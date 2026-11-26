@@ -241,10 +241,10 @@ ORDER BY J.nom_joueuse, J.prenom_joueuse;
 SELECT J.id_joueuse, J.nom_joueuse, J.prenom_joueuse
 FROM P03_Joueuse J
 WHERE J.id_joueuse IN (SELECT F.id_joueuse
-                       FROM P03_Feuille_Match F
-                         INNER JOIN P03_Match M ON M.id_match = F.id_match
-                       WHERE F.titulaire = 1
-                         AND M.phase_match = 'finale')
+    FROM P03_Feuille_Match F
+    INNER JOIN P03_Match M ON M.id_match = F.id_match
+    WHERE F.titulaire = 1
+    AND M.phase_match = 'finale')
 ORDER BY J.nom_joueuse, J.prenom_joueuse;
 
 -- 5-C Quelle requête est la plus efficace ?
@@ -288,4 +288,16 @@ FROM P03_Match M
   INNER JOIN P03_Edition E ON E.id_edition = M.id_edition
 WHERE E.annee_edition = 2022
 ORDER BY M.date_match, M.id_match;
+
+
+-- 10-C LAG avec PARTITION BY : affiche pour chaque équipe son classement général et celui de l'édition précédente, avec la progression (positive si elle a gagné des places), utile pour suivre l'évolution de chaque nation d'une édition à l'autre ; la première participation n'a pas d'édition précédente (NULL).
+
+SELECT Q.nom_equipe, E.annee_edition, C.pos_generale,
+       LAG(C.pos_generale) OVER (PARTITION BY C.id_equipe ORDER BY E.annee_edition) AS pos_precedente,
+       LAG(C.pos_generale) OVER (PARTITION BY C.id_equipe ORDER BY E.annee_edition) - C.pos_generale AS progression
+FROM P03_Classement C
+  INNER JOIN P03_Edition E ON E.id_edition = C.id_edition
+  INNER JOIN P03_Equipe Q ON Q.id_equipe = C.id_equipe
+ORDER BY Q.nom_equipe, E.annee_edition;
+
 
