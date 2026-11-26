@@ -160,6 +160,14 @@ FROM (
 )t
 WHERE t.cap_moy > 4000;
 
+
+--4-f sous requete avec ANY
+SELECT nom_stade,capacite_stade, ville_stade
+FROM P03_Stade
+WHERE capacite_stade > ANY( 
+  SELECT capacite_stade FROM P03_Stade WHERE ville_stade = 'PARIS'
+)
+
 -- 4-G Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
 
 SELECT c1.id_equipe, c1.id_edition, c1.pts_poule
