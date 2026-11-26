@@ -150,7 +150,8 @@ WHERE id_equipe IN (
     FROM P03_Classement
     WHERE pos_poule = 1
 );
---4-c requet avec un select dans la claus from qui mon le nombre et la capacité moyenne des stades d'une ville 
+-- 4-c requet avec un select dans la claus from qui mon le nombre et la capacité moyenne des stades d'une ville .
+
 SELECT t.ville_stade , t.nb_stade , t.cap_moy
 FROM (
   SELECT ville_stade , COUNT(*) as nb_stade, AVG(capacite_stade) as cap_moy
@@ -170,3 +171,15 @@ WHERE c1.pts_poule > ALL (
       AND c2.lettre_poule = c1.lettre_poule
       AND c2.id_equipe <> c1.id_equipe
 );
+
+-- 6-A : compter le nombre total de matchs de la compétition
+
+SELECT COUNT(*) AS nb_total_matchs
+FROM P03_Match;
+
+-- 6-B : calculer le nombre total d'essais marqués
+
+SELECT SUM(essais) AS total_essais
+FROM P03_Score;
+
+
