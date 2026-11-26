@@ -264,6 +264,8 @@ FROM P03_Match;
 SELECT SUM(essais) AS total_essais
 FROM P03_Score;
 
+-- Question 10
+
 -- 10-A — Numéroter les équipes selon leur classement général
 
 SELECT P03_Classement.id_edition,
@@ -274,3 +276,16 @@ SELECT P03_Classement.id_edition,
            ORDER BY P03_Classement.pos_generale
        ) AS numero
 FROM P03_Classement;
+
+-- 10-B Cadre ROWS et RANGE : compte cumulativement les matchs de l'édition 2022 au fil des dates, utile pour suivre l'avancement du tournoi ; ROWS compte ligne par ligne (1, 2, 3), alors que RANGE regroupe les matchs de même date (3, 3, 3), d'où des valeurs différentes les jours à plusieurs matchs.
+
+SELECT M.date_match, M.phase_match,
+  COUNT(*) OVER (ORDER BY M.date_match, M.id_match
+      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumul_rows,
+  COUNT(*) OVER (ORDER BY M.date_match
+      RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumul_range
+FROM P03_Match M
+  INNER JOIN P03_Edition E ON E.id_edition = M.id_edition
+WHERE E.annee_edition = 2022
+ORDER BY M.date_match, M.id_match;
+
