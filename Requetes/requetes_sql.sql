@@ -189,6 +189,18 @@ WHERE J.id_equipe = (SELECT C.id_equipe
    WHERE E.annee_edition = 2022))
 ORDER BY J.nom_joueuse;
 
+
+-- 4-E Sous-requête synchronisée (corrélée) : affiche la joueuse la plus âgée de chaque équipe (23 équipes), utile pour connaître le doyen de chaque nation ; la sous-requête est recalculée pour chaque joueuse car elle dépend de son équipe (J.id_equipe), et les joueuses sans date de naissance sont ignorées.
+
+SELECT Q.nom_equipe, J.nom_joueuse, J.prenom_joueuse, J.date_naissance
+FROM P03_Joueuse J
+  INNER JOIN P03_Equipe Q ON Q.id_equipe = J.id_equipe
+WHERE J.date_naissance = (SELECT MIN(J2.date_naissance)
+    FROM P03_Joueuse J2
+    WHERE J2.id_equipe = J.id_equipe)
+ORDER BY J.date_naissance, Q.nom_equipe;
+
+
 -- 4-G Sous-requête avec ALL : affiche les 34 équipes qui ont strictement plus de points de poule que toutes les autres équipes de leur poule (même édition), utile pour identifier les vainqueurs de poule sans ambiguïté ; en cas d'égalité en tête, aucune équipe n'est renvoyée pour cette poule.
 
 SELECT c1.id_equipe, c1.id_edition, c1.pts_poule
