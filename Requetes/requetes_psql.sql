@@ -143,6 +143,14 @@ WHERE id_equipe IN (
     FROM P03_Classement
     WHERE pos_poule = 1
 );
+--4-c requet avec un select dans la claus from qui mon le nombre et la capacité moyenne des stades d'une ville 
+SELECT t.ville_stade , t.nb_stade , t.cap_moy
+FROM (
+  SELECT ville_stade , COUNT(*) as nb_stade, AVG(capacite_stade) as cap_moy
+  FROM P03_Stade 
+  GROUP BY ville_stade
+)t
+WHERE t.cap_moy > 4000;
 
 -- 4-G Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
 
