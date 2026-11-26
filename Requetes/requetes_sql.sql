@@ -75,17 +75,19 @@ GROUP BY s.id_stade,s.nom_stade;
 
 -- 2-C Requete produit cartesien, Objectif : afficher les joueuses et leur équipe.
 
-SELECT j.nom_joueuse, j.prenom_joueuse, e.nom_equipe
-FROM P03_Joueuse j
-CROSS JOIN P03_Equipe e
-WHERE j.id_equipe = e.id_equipe;
+SELECT P03_Joueuse.nom_joueuse,
+       P03_Joueuse.prenom_joueuse,
+       P03_Equipe.nom_equipe
+FROM P03_Joueuse, P03_Equipe
+WHERE P03_Joueuse.id_equipe = P03_Equipe.id_equipe;
 
 -- 2.c Produit cartésien, Objectif : afficher chaque match avec le stade dans lequel il se déroule.
 
-SELECT m.id_match, m.date_match, s.nom_stade
-FROM P03_Match m
-CROSS JOIN P03_Stade s
-WHERE m.id_stade = s.id_stade;
+SELECT P03_Match.id_match,
+       P03_Match.date_match,
+       P03_Stade.nom_stade
+FROM P03_Match, P03_Stade
+WHERE P03_Match.id_stade = P03_Stade.id_stade;
 
 
 

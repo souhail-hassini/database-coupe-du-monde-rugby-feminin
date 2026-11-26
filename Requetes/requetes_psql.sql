@@ -47,7 +47,6 @@ ORDER BY Q.nom_equipe, J.nom_joueuse;
 -- Les 4 jointures sont dans ON ; WHERE garde la finale 2022 et les titulaires (titulaire = 1).
 
 SELECT J.nom_joueuse, J.prenom_joueuse, J.poste, Q.nom_equipe
-<<<<<<< HEAD
 FROM P03_Edition  E
   INNER JOIN P03_Match  M ON E.id_edition = M.id_edition
   INNER JOIN P03_Feuille_Match  F ON M.id_match = F.id_match
@@ -78,10 +77,19 @@ GROUP BY s.id_stade,s.nom_stade;
 
 -- 2-C Requete produit cartesien, Objectif : afficher les joueuses et leur équipe.
 
-SELECT j.nom_joueuse, j.prenom_joueuse, e.nom_equipe
-FROM P03_Joueuse j
-CROSS JOIN P03_Equipe e
-WHERE j.id_equipe = e.id_equipe;
+SELECT P03_Joueuse.nom_joueuse,
+       P03_Joueuse.prenom_joueuse,
+       P03_Equipe.nom_equipe
+FROM P03_Joueuse, P03_Equipe
+WHERE P03_Joueuse.id_equipe = P03_Equipe.id_equipe;
+
+-- 2.c Produit cartésien, Objectif : afficher chaque match avec le stade dans lequel il se déroule.
+
+SELECT P03_Match.id_match,
+       P03_Match.date_match,
+       P03_Stade.nom_stade
+FROM P03_Match, P03_Stade
+WHERE P03_Match.id_stade = P03_Stade.id_stade;
 
 -- QUESTION 3
 
@@ -163,3 +171,13 @@ WHERE c1.pts_poule > ALL (
       AND c2.lettre_poule = c1.lettre_poule
       AND c2.id_equipe <> c1.id_equipe
 );
+
+-- 6-A : compter le nombre total de matchs de la compétition
+
+SELECT COUNT(*) AS nb_total_matchs
+FROM P03_Match;
+
+-- 6-B : calculer le nombre total d'essais marqués
+
+SELECT SUM(essais) AS total_essais
+FROM P03_Score;
