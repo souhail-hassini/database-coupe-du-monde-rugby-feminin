@@ -9,29 +9,28 @@ ORDER BY id_equipe, nom_joueuse;
 
 -- QUESTION 2
 
--- 2-A-1 (syntaxe a) : les finales avec leur édition et leur stade
--- Jointure interne Edition - Match - Stade par produit cartésien restreint par WHERE. Seuls les matchs ayant une édition et un stade correspondants sont gardés.
+-- 2-A-1 (syntaxe a) : affiche les 10 finales avec leur édition et leur stade, pour savoir où chaque finale s'est jouée.
+
 SELECT E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
-FROM edition AS E, match AS M, stade AS S
+FROM P03_dition  E, P03_Match M, P03_Stade S
 WHERE E.id_edition = M.id_edition
   AND M.id_stade = S.id_stade
   AND M.phase_match = 'finale'
 ORDER BY E.annee_edition;
 
--- (syntaxe b) : même résultat avec la syntaxe explicite INNER JOIN
--- Les conditions de jointure sont dans ON, le filtre sur la phase dans WHERE.
+-- (syntaxe b) :  même résultat avec INNER JOIN ... ON.
+
 SELECT E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
-FROM edition AS E
-  INNER JOIN match AS M ON E.id_edition = M.id_edition
-  INNER JOIN stade AS S ON M.id_stade = S.id_stade
+FROM EP03_dition  E
+  INNER JOIN P03_atch M ON E.id_edition = M.id_edition
+  INNER JOIN P03_stade AS ON M.id_stade = S.id_stade
 WHERE M.phase_match = 'finale'
 ORDER BY E.annee_edition;
 
--- Requête 2 (syntaxe a) : les joueuses titulaires de la finale 2022, avec leur équipe
--- Jointure interne de 5 tables (Edition - Match - Feuille_match - Joueuse - Equipe)
--- par produit cartésien restreint par WHERE.
+-- 2-A-2 (syntaxe a) : affiche les 30 joueuses titulaires de la finale 2022 avec leur équipe, pour connaître la composition des deux finalistes.-- Jointure interne de 5 tables (Edition - Match - Feuille_match - Joueuse - Equipe)
+
 SELECT J.nom_joueuse, J.prenom_joueuse, J.poste, Q.nom_equipe
-FROM edition AS E, match AS M, feuille_match AS F, joueuse AS J, equipe AS Q
+FROM P03_dition E, P03_Match M, P03_Feuille_Match F, P03_Joueuse J, P03_Equipe  Q
 WHERE E.id_edition = M.id_edition
   AND M.id_match = F.id_match
   AND F.id_joueuse = J.id_joueuse
@@ -41,14 +40,14 @@ WHERE E.id_edition = M.id_edition
   AND F.titulaire = 1
 ORDER BY Q.nom_equipe, J.nom_joueuse;
 
--- Requête 2 (syntaxe b) : même résultat avec INNER JOIN ... ON
--- Les 4 jointures sont dans ON ; WHERE garde la finale 2022 et les titulaires (titulaire = 1).
+-- 2-A-2 (syntaxe b) : même résultat avec INNER JOIN ... ON.-- Les 4 jointures sont dans ON ; WHERE garde la finale 2022 et les titulaires (titulaire = 1).
+
 SELECT J.nom_joueuse, J.prenom_joueuse, J.poste, Q.nom_equipe
-FROM edition AS E
-  INNER JOIN match AS M ON E.id_edition = M.id_edition
-  INNER JOIN feuille_match AS F ON M.id_match = F.id_match
-  INNER JOIN joueuse AS J ON F.id_joueuse = J.id_joueuse
-  INNER JOIN equipe AS Q ON J.id_equipe = Q.id_equipe
+FROM P03_Edition  E
+  INNER JOIN P03_atch  M ON E.id_edition = M.id_edition
+  INNER JOIN P03_Feuille_Match  F ON M.id_match = F.id_match
+  INNER JOIN P03_Joueuse J ON F.id_joueuse = J.id_joueuse
+  INNER JOIN P03_Equipe  Q ON J.id_equipe = Q.id_equipe
 WHERE E.annee_edition = 2022
   AND M.phase_match = 'finale'
   AND F.titulaire = 1
@@ -119,12 +118,11 @@ ORDER BY nom_equipe;
 
 -- QUESTION 4
 
--- 4-a La sous-requête renvoie une seule valeur : l'id de l'édition 2022.
--- La requête principale garde les matchs dont l'id_edition est égal à cette valeur.
-SELECT M.id_match, M.date_match, M.phase_match
+-- 4-a Sous-requête avec = : affiche les 26 matchs de l'édition 2022, utile pour consulter le calendrier d'une édition sans connaître son identifiant (la sous-requête renvoie une seule valeur, l'id de l'édition).SELECT M.id_match, M.date_match, M.phase_match
+
 FROM match AS M
 WHERE M.id_edition = (SELECT E.id_edition
-                      FROM edition AS E
+                      FROM P03_dition  E
                       WHERE E.annee_edition = 2022)
 ORDER BY M.date_match;
 
