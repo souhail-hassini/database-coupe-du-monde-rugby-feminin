@@ -81,17 +81,19 @@ GROUP BY s.id_stade,s.nom_stade;
 
 -- 2-C Requete produit cartesien, Objectif : afficher les joueuses et leur équipe.
 
-SELECT j.nom_joueuse, j.prenom_joueuse, e.nom_equipe
-FROM P03_Joueuse j
-CROSS JOIN P03_Equipe e
-WHERE j.id_equipe = e.id_equipe;
+SELECT P03_Joueuse.nom_joueuse,
+       P03_Joueuse.prenom_joueuse,
+       P03_Equipe.nom_equipe
+FROM P03_Joueuse, P03_Equipe
+WHERE P03_Joueuse.id_equipe = P03_Equipe.id_equipe;
 
 -- 2.c Produit cartésien, Objectif : afficher chaque match avec le stade dans lequel il se déroule.
 
-SELECT m.id_match, m.date_match, s.nom_stade
-FROM P03_Match m
-CROSS JOIN P03_Stade s
-WHERE m.id_stade = s.id_stade;
+SELECT P03_Match.id_match,
+       P03_Match.date_match,
+       P03_Stade.nom_stade
+FROM P03_Match, P03_Stade
+WHERE P03_Match.id_stade = P03_Stade.id_stade;
 
 QUESTION 3 
 
@@ -152,6 +154,14 @@ WHERE id_equipe IN (
     FROM P03_Classement
     WHERE pos_poule = 1
 );
+--4-c requet avec un select dans la claus from qui mon le nombre et la capacité moyenne des stades d'une ville 
+SELECT t.ville_stade , t.nb_stade , t.cap_moy
+FROM (
+  SELECT ville_stade , COUNT(*) as nb_stade, AVG(capacite_stade) as cap_moy
+  FROM P03_Stade 
+  GROUP BY ville_stade
+)t
+WHERE t.cap_moy > 4000;
 
 -- 4-G Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
 
