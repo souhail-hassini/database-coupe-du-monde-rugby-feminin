@@ -168,6 +168,15 @@ WHERE id_equipe IN (
     WHERE pos_poule = 1
 );
 
+-- 4-C Sous-requête dans la clause FROM : affiche les 22 villes dont la capacité moyenne des stades dépasse 4 000 places, avec leur nombre de stades, utile pour repérer les villes capables d'accueillir de grands matchs.
+
+SELECT T.ville_stade, T.nb_stade, T.cap_moy
+FROM (SELECT ville_stade, COUNT(*) AS nb_stade, ROUND(AVG(capacite_stade)) AS cap_moy
+      FROM P03_Stade
+      GROUP BY ville_stade) T
+WHERE T.cap_moy > 4000
+ORDER BY T.cap_moy DESC, T.ville_stade;
+
 -- 4-D Sous-requête imbriquée dans une autre sous-requête : affiche les 156 joueuses de l'équipe championne de l'édition 2022 (Nouvelle-Zélande), utile pour connaître l'effectif du vainqueur sans en connaître l'identifiant ; la sous-requête la plus interne trouve l'édition, la suivante trouve l'équipe classée 1re.
 
 SELECT J.nom_joueuse, J.prenom_joueuse, J.poste
@@ -191,7 +200,6 @@ WHERE c1.pts_poule > ALL (
       AND c2.lettre_poule = c1.lettre_poule
       AND c2.id_equipe <> c1.id_equipe
 );
-
 
 -- QUESTION 5 
 
