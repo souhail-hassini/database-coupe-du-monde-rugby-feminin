@@ -11,14 +11,9 @@ ORDER BY id_equipe, nom_joueuse;
 
 -- 2-A-1 (syntaxe a) : affiche les 10 finales avec leur édition et leur stade, pour savoir où chaque finale s'est jouée.
 
-SELECT E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
-<<<<<<< HEAD
-FROM P03_dition  E, P03_Match M, P03_Stade S
-=======
-FROM P03_Edition E 
-INNER JOIN P03_Match M ON E.id_edition = M.id_edition
-INNER JOIN P03_Stade S ON M.id_stade = S.id_stade
->>>>>>> de46e7628888a1b68a6461156313b7140ce343f5
+SELECT E.annee_edition, E.pays_hote, M.date_match,
+       S.nom_stade, S.ville_stade
+FROM P03_Edition E, P03_Match M, P03_Stade S
 WHERE E.id_edition = M.id_edition
   AND M.id_stade = S.id_stade
   AND M.phase_match = 'finale'
@@ -26,31 +21,19 @@ ORDER BY E.annee_edition;
 
 -- (syntaxe b) :  même résultat avec INNER JOIN ... ON.
 
-SELECT E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
-<<<<<<< HEAD
-FROM EP03_dition  E
-  INNER JOIN P03_atch M ON E.id_edition = M.id_edition
-  INNER JOIN P03_stade AS ON M.id_stade = S.id_stade
-=======
+SELECT E.annee_edition, E.pays_hote, M.date_match,
+       S.nom_stade, S.ville_stade
 FROM P03_Edition E
-  INNER JOIN P03_Match M ON E.id_edition = M.id_edition
-  INNER JOIN P03_Stade S ON M.id_stade = S.id_stade
->>>>>>> de46e7628888a1b68a6461156313b7140ce343f5
+INNER JOIN P03_Match M ON E.id_edition = M.id_edition
+INNER JOIN P03_Stade S ON M.id_stade = S.id_stade
 WHERE M.phase_match = 'finale'
 ORDER BY E.annee_edition;
 
 -- 2-A-2 (syntaxe a) : affiche les 30 joueuses titulaires de la finale 2022 avec leur équipe, pour connaître la composition des deux finalistes.-- Jointure interne de 5 tables (Edition - Match - Feuille_match - Joueuse - Equipe)
 
 SELECT J.nom_joueuse, J.prenom_joueuse, J.poste, Q.nom_equipe
-<<<<<<< HEAD
-FROM P03_dition E, P03_Match M, P03_Feuille_Match F, P03_Joueuse J, P03_Equipe  Q
-=======
-FROM P03_Edition E
-INNER JOiN P03_Match M ON E.id_edition = M.id_edition
-INNER JOIN P03_Feuille_Match F ON M.id_match = F.id_match
-INNER JOIN P03_Joueuse J ON F.id_joueuse = J.id_joueuse
-INNER JOIN P03_Equipe Q ON J.id_equipe = Q.id_equipe
->>>>>>> de46e7628888a1b68a6461156313b7140ce343f5
+FROM P03_Edition E, P03_Match M, P03_Feuille_Match F,
+     P03_Joueuse J, P03_Equipe Q
 WHERE E.id_edition = M.id_edition
   AND M.id_match = F.id_match
   AND F.id_joueuse = J.id_joueuse
@@ -63,19 +46,11 @@ ORDER BY Q.nom_equipe, J.nom_joueuse;
 -- 2-A-2 (syntaxe b) : même résultat avec INNER JOIN ... ON.-- Les 4 jointures sont dans ON ; WHERE garde la finale 2022 et les titulaires (titulaire = 1).
 
 SELECT J.nom_joueuse, J.prenom_joueuse, J.poste, Q.nom_equipe
-<<<<<<< HEAD
-FROM P03_Edition  E
-  INNER JOIN P03_atch  M ON E.id_edition = M.id_edition
-  INNER JOIN P03_Feuille_Match  F ON M.id_match = F.id_match
-  INNER JOIN P03_Joueuse J ON F.id_joueuse = J.id_joueuse
-  INNER JOIN P03_Equipe  Q ON J.id_equipe = Q.id_equipe
-=======
 FROM P03_Edition E
-  INNER JOIN P03_Match M ON E.id_edition = M.id_edition
-  INNER JOIN P03_Feuille_Match F ON M.id_match = F.id_match
-  INNER JOIN P03_Joueuse J ON F.id_joueuse = J.id_joueuse
-  INNER JOIN P03_Equipe Q ON J.id_equipe = Q.id_equipe
->>>>>>> de46e7628888a1b68a6461156313b7140ce343f5
+INNER JOIN P03_Match M ON E.id_edition = M.id_edition
+INNER JOIN P03_Feuille_Match F ON M.id_match = F.id_match
+INNER JOIN P03_Joueuse J ON F.id_joueuse = J.id_joueuse
+INNER JOIN P03_Equipe Q ON J.id_equipe = Q.id_equipe
 WHERE E.annee_edition = 2022
   AND M.phase_match = 'finale'
   AND F.titulaire = 1
