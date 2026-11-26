@@ -201,22 +201,28 @@ ORDER BY J.nom_joueuse, J.prenom_joueuse;
 -- Sur cette petite base les temps sont quasi identiques (environ 0,7 ms chacune sous PostgreSQL) ; l'écart se creuserait avec de gros volumes.
 -- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase) ; la sous-requête ne le permet pas.
 
--- 6-A : compter le nombre total de matchs de la compétition
+-- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533), utile pour décrire l'ensemble des infrastructures de la compétition.
 
-SELECT COUNT(*) AS nb_total_matchs
-FROM P03_Match;
+SELECT COUNT() AS nb_stades,
+       MIN(capacite_stade) AS capacite_min,
+       MAX(capacite_stade) AS capacite_max,
+       ROUND(AVG(capacite_stade)) AS capacite_moyenne,
+       SUM(capacite_stade) AS capacite_totale
+FROM P03_Stade;
 
--- 6-B : calculer le nombre total d'essais marqués
+-- 6-B COUNT() et COUNT(colonne) : compare le nombre de joueuses (2 420) et le nombre de dates de naissance renseignées (2 053), utile pour mesurer les données manquantes (367 dates inconnues) ; COUNT(colonne) ignore les valeurs NULL, contrairement à COUNT().
 
-SELECT SUM(essais) AS total_essais
-FROM P03_Score;
+SELECT COUNT() AS nb_joueuses,
+       COUNT(date_naissance) AS nb_dates_connues,
+       COUNT(*) - COUNT(date_naissance) AS nb_dates_inconnues
+FROM P03_Joueuse;
 
--- 10-A — Numéroter les équipes selon leur classement général
-SELECT P03_Classement.id_edition,
-       P03_Classement.id_equipe,
-       P03_Classement.pos_generale,
-       ROW_NUMBER() OVER (
-           PARTITION BY P03_Classement.id_edition
-           ORDER BY P03_Classement.pos_generale
-       ) AS numero
-FROM P03_Classement;
+-- 10-A PARTITION BY et ORDER BY avec ROW_NUMBER et RANK : numérote les équipes de chaque édition selon leur classement général, utile pour obtenir le rang de chaque nation par édition ; ROW_NUMBER départage les ex æquo arbitrairement (3 et 4 pour la Nouvelle-Zélande et la France en 1991) alors que RANK leur donne le même rang (3 et 3).
+
+SELECT E.annee_edition, Q.nom_equipe, C.pos_generale,
+       ROW_NUMBER() OVER (PARTITION BY C.id_edition ORDER BY C.pos_generale) AS numero,
+       RANK() OVER (PARTITION BY C.id_edition ORDER BY C.pos_generale) AS rang
+FROM P03_Classement C
+  INNER JOIN P03_Edition E ON E.id_edition = C.id_edition
+  INNER JOIN P03_Equipe Q ON Q.id_equipe = C.id_equipe
+ORDER BY E.annee_edition, C.pos_generale, Q.nom_equipe;
