@@ -150,7 +150,7 @@ WHERE M.id_edition = (SELECT E.id_edition
     WHERE E.annee_edition = 2022)
 ORDER BY M.date_match;
 
--- 4-B Sous-requete Where avec IN, Objectif : afficher les joueuses appartenant à une équipe ayant terminé première de sa poule lors d'au moins une édition de la compétition.
+-- 4-B Sous-requête avec IN : affiche les 1 157 joueuses dont l'équipe a terminé première de sa poule au moins une fois, utile pour repérer les nations qui dominent leur poule ; IN est nécessaire car la sous-requête renvoie plusieurs équipes (et non une seule valeur comme avec =).
 
 SELECT nom_joueuse, prenom_joueuse
 FROM P03_Joueuse
@@ -160,7 +160,7 @@ WHERE id_equipe IN (
     WHERE pos_poule = 1
 );
 
--- 4-G Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
+-- 4-G Sous-requête avec ALL : affiche les 34 équipes qui ont strictement plus de points de poule que toutes les autres équipes de leur poule (même édition), utile pour identifier les vainqueurs de poule sans ambiguïté ; en cas d'égalité en tête, aucune équipe n'est renvoyée pour cette poule.
 
 SELECT c1.id_equipe, c1.id_edition, c1.pts_poule
 FROM P03_Classement c1
@@ -199,7 +199,7 @@ ORDER BY J.nom_joueuse, J.prenom_joueuse;
 
 -- 5-C Quelle requête est la plus efficace ?
 
--- La sous-requête (5-b) est plus adaptée : l'optimiseur la transforme en semi-jointure (PostgreSQL : Hash Semi Join), qui s'arrête dès qu'une correspondance est trouvée pour une joueuse et ne produit que 245 lignes.
+-- La sous-requête (5-b) est plus adaptée : l'optimiseur la transforme en semi-jointure, qui s'arrête dès qu'une correspondance est trouvée pour une joueuse et ne produit que 245 lignes.
 -- La jointure (5-a) produit d'abord 300 lignes (une par joueuse et par finale jouée), puis doit éliminer les doublons avec DISTINCT, ce qui ajoute une étape de tri ou de hachage.
 -- Sur cette petite base les temps sont quasi identiques (environ 0,7 ms chacune sous PostgreSQL) ; l'écart se creuserait avec de gros volumes.
 -- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase) ; la sous-requête ne le permet pas.
