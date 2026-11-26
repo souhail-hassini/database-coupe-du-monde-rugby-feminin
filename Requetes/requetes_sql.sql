@@ -254,12 +254,12 @@ ORDER BY J.nom_joueuse, J.prenom_joueuse;
 -- Sur cette petite base les temps sont quasi identiques (environ 0,7 ms chacune sous PostgreSQL) ; l'écart se creuserait avec de gros volumes.
 -- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase) ; la sous-requête ne le permet pas.
 
--- 6-A : compter le nombre total de matchs de la compétition
+-- 6-A COUNT : compte les 298 matchs de la compétition, utile pour connaître le volume total de matchs joués depuis 1991.
 
 SELECT COUNT(*) AS nb_total_matchs
 FROM P03_Match;
 
--- 6-B : calculer le nombre total d'essais marqués
+-- 6-B SUM : calcule le total des essais marqués (1 918) sur l'ensemble des matchs, utile pour mesurer l'intensité offensive de la compétition.
 
 SELECT SUM(essais) AS total_essais
 FROM P03_Score;
