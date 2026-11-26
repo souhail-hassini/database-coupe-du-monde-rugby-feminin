@@ -200,6 +200,16 @@ WHERE J.date_naissance = (SELECT MIN(J2.date_naissance)
     WHERE J2.id_equipe = J.id_equipe)
 ORDER BY J.date_naissance, Q.nom_equipe;
 
+-- 4-F Sous-requête avec ANY : affiche les 20 stades dont la capacité dépasse celle d'au moins un stade ayant accueilli une finale (le plus petit en compte 5 000), utile pour repérer les stades assez grands pour organiser une finale.
+
+SELECT S.nom_stade, S.ville_stade, S.capacite_stade
+FROM P03_Stade S
+WHERE S.capacite_stade > ANY (SELECT S2.capacite_stade
+        FROM P03_Stade S2
+        INNER JOIN P03_Match M ON M.id_stade = S2.id_stade
+        WHERE M.phase_match = 'finale')
+ORDER BY S.capacite_stade DESC, S.nom_stade;
+
 
 -- 4-G Sous-requête avec ALL : affiche les 34 équipes qui ont strictement plus de points de poule que toutes les autres équipes de leur poule (même édition), utile pour identifier les vainqueurs de poule sans ambiguïté ; en cas d'égalité en tête, aucune équipe n'est renvoyée pour cette poule.
 
