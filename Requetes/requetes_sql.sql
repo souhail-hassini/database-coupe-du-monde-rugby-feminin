@@ -80,6 +80,13 @@ FROM P03_Joueuse j
 CROSS JOIN P03_Equipe e
 WHERE j.id_equipe = e.id_equipe;
 
+-- 2.c Produit cartésien, Objectif : afficher chaque match avec le stade dans lequel il se déroule.
+
+SELECT m.id_match, m.date_match, s.nom_stade
+FROM P03_Match m
+CROSS JOIN P03_Stade s
+WHERE m.id_stade = s.id_stade;
+
 
 
 -- QUESTION 3
