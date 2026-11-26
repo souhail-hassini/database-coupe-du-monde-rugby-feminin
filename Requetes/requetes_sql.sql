@@ -99,6 +99,14 @@ WHERE E.id_edition = M.id_edition
   AND F.titulaire = 1
 ORDER BY Q.nom_equipe, J.nom_joueuse;
 
+-- 2-D Comparaison des temps d'exécution sous MySQL (SET profiling = 1 puis SHOW PROFILES, médiane de 7 exécutions) :
+
+--   Jointure n°1 (finales, éditions, stades) : INNER JOIN = 1,69 ms ; NATURAL JOIN = 1,67 ms ; LEFT OUTER JOIN = 1,63 ms ; produit cartésien + WHERE = 1,66 ms
+--   Jointure n°2 (titulaires de la finale 2022) : INNER JOIN = 1,24 ms ; NATURAL JOIN = 1,21 ms ; produit cartésien + WHERE = 1,21 ms ; LEFT OUTER JOIN (2-B-2) = 45,2 ms
+-- Les écritures INNER JOIN, NATURAL JOIN et produit cartésien + WHERE ont des temps équivalents : l'optimiseur réécrit le produit cartésien restreint en vraie jointure et n'exécute pas toutes les combinaisons. Choisir entre elles est une question de lisibilité.
+-- Les écarts de quelques centièmes de ms relèvent du bruit de mesure, la base étant petite.
+-- 2-B-2 est environ 35 fois plus lente : la jointure externe doit parcourir les 2 420 joueuses pour conserver les équipes sans titulaire, alors que les versions internes ne partent que des 30 titulaires de la finale 2022.
+
 
 -- QUESTION 3
 
