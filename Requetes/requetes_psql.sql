@@ -11,7 +11,6 @@ ORDER BY id_equipe, nom_joueuse;
 
 -- 2-A-1 (syntaxe a) : affiche les 10 finales avec leur édition et leur stade, pour savoir où chaque finale s'est jouée.
 
-
 SELECT E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
 FROM P03_Edition  E, P03_Match M, P03_Stade S
 WHERE E.id_edition = M.id_edition
@@ -20,7 +19,6 @@ WHERE E.id_edition = M.id_edition
 ORDER BY E.annee_edition;
 
 -- (syntaxe b) :  même résultat avec INNER JOIN ... ON.
-
 
 SELECT E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
 FROM P03_Edition E
@@ -47,7 +45,6 @@ ORDER BY Q.nom_equipe, J.nom_joueuse;
 -- Les 4 jointures sont dans ON ; WHERE garde la finale 2022 et les titulaires (titulaire = 1).
 
 SELECT J.nom_joueuse, J.prenom_joueuse, J.poste, Q.nom_equipe
-<<<<<<< HEAD
 FROM P03_Edition  E
   INNER JOIN P03_Match  M ON E.id_edition = M.id_edition
   INNER JOIN P03_Feuille_Match  F ON M.id_match = F.id_match
