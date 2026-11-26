@@ -184,3 +184,13 @@ FROM P03_Match;
 
 SELECT SUM(essais) AS total_essais
 FROM P03_Score;
+
+-- 10-A — Numéroter les équipes selon leur classement général
+SELECT P03_Classement.id_edition,
+       P03_Classement.id_equipe,
+       P03_Classement.pos_generale,
+       ROW_NUMBER() OVER (
+           PARTITION BY P03_Classement.id_edition
+           ORDER BY P03_Classement.pos_generale
+       ) AS numero
+FROM P03_Classement;
