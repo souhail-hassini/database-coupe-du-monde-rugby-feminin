@@ -185,3 +185,13 @@ ORDER BY J.nom_joueuse, J.prenom_joueuse;
 -- La jointure (5-a) produit d'abord 300 lignes (une par joueuse et par finale jouée), puis doit éliminer les doublons avec DISTINCT, ce qui ajoute une étape de tri ou de hachage.
 -- Sur cette petite base les temps sont quasi identiques (environ 0,7 ms chacune sous PostgreSQL) ; l'écart se creuserait avec de gros volumes.
 -- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase) ; la sous-requête ne le permet pas.
+
+-- 6-A : compter le nombre total de matchs de la compétition
+
+SELECT COUNT(*) AS nb_total_matchs
+FROM P03_Match;
+
+-- 6-B : calculer le nombre total d'essais marqués
+
+SELECT SUM(essais) AS total_essais
+FROM P03_Score;
