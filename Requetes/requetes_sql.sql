@@ -21,7 +21,7 @@ ORDER BY E.annee_edition;
 -- (syntaxe b) : même résultat avec la syntaxe explicite INNER JOIN
 -- Les conditions de jointure sont dans ON, le filtre sur la phase dans WHERE.
 SELECT E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
-FROM Edition AS E
+FROM P03_Edition AS E
   INNER JOIN Match AS M ON E.id_edition = M.id_edition
   INNER JOIN Stade AS S ON M.id_stade = S.id_stade
 WHERE M.phase_match = 'finale'
@@ -75,19 +75,10 @@ GROUP BY s.id_stade,s.nom_stade;
 
 -- 2-C Requete produit cartesien, Objectif : afficher les joueuses et leur équipe.
 
-SELECT P03_Joueuse.nom_joueuse,
-       P03_Joueuse.prenom_joueuse,
-       P03_Equipe.nom_equipe
-FROM P03_Joueuse, P03_Equipe
-WHERE P03_Joueuse.id_equipe = P03_Equipe.id_equipe;
-
--- 2.c Produit cartésien, Objectif : afficher chaque match avec le stade dans lequel il se déroule.
-
-SELECT P03_Match.id_match,
-       P03_Match.date_match,
-       P03_Stade.nom_stade
-FROM P03_Match, P03_Stade
-WHERE P03_Match.id_stade = P03_Stade.id_stade;
+SELECT j.nom_joueuse, j.prenom_joueuse, e.nom_equipe
+FROM P03_Joueuse j
+CROSS JOIN P03_Equipe e
+WHERE j.id_equipe = e.id_equipe;
 
 
 
@@ -150,23 +141,6 @@ WHERE id_equipe IN (
     FROM P03_Classement
     WHERE pos_poule = 1
 );
--- 4-c requet avec un select dans la claus from qui mon le nombre et la capacité moyenne des stades d'une ville .
-
-SELECT t.ville_stade , t.nb_stade , t.cap_moy
-FROM (
-  SELECT ville_stade , COUNT(*) as nb_stade, AVG(capacite_stade) as cap_moy
-  FROM P03_Stade 
-  GROUP BY ville_stade
-)t
-WHERE t.cap_moy > 4000;
-
-
---4-f sous requete avec ANY
-SELECT nom_stade,capacite_stade, ville_stade
-FROM P03_Stade
-WHERE capacite_stade > ANY( 
-  SELECT capacite_stade FROM P03_Stade WHERE ville_stade = 'PARIS'
-)
 
 -- 4-G Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
 
@@ -180,14 +154,15 @@ WHERE c1.pts_poule > ALL (
       AND c2.id_equipe <> c1.id_equipe
 );
 
--- 6-A : compter le nombre total de matchs de la compétition
 
-SELECT COUNT(*) AS nb_total_matchs
-FROM P03_Match;
+QUESTION 5 
 
--- 6-B : calculer le nombre total d'essais marqués
+-- 5-a Version jointure : affiche les 245 joueuses titulaires dans au moins une finale, utile pour repérer les joueuses de finale ; DISTINCT est nécessaire car une joueuse titulaire de plusieurs finales apparaîtrait plusieurs fois (300 lignes avant élimination des doublons).
 
-SELECT SUM(essais) AS total_essais
-FROM P03_Score;
-
-
+SELECT DISTINCT J.id_joueuse, J.nom_joueuse, J.prenom_joueuse
+FROM P03_Joueuse J
+  INNER JOIN P03_Feuille_Match F ON F.id_joueuse = J.id_joueuse
+  INNER JOIN P03_Match M ON M.id_match = F.id_match
+WHERE F.titulaire = 1
+  AND M.phase_match = 'finale'
+ORDER BY J.nom_joueuse, J.prenom_joueuse;
