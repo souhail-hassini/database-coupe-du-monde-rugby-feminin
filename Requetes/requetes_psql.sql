@@ -97,7 +97,7 @@ ORDER BY Q.nom_equipe, J.nom_joueuse;
 
 -- QUESTION 3
 
--- A UNION : liste les pays qui ont organisé ou remporté une édition, sans doublon, pour mesurer le poids des nations dans la compétition.
+-- 3-A UNION : liste les pays qui ont organisé ou remporté une édition, sans doublon, pour mesurer le poids des nations dans la compétition.
 
 SELECT pays_hote AS pays
 FROM P03_Edition
@@ -108,7 +108,7 @@ INNER JOIN P03_Classement c ON c.id_equipe = q.id_equipe
 WHERE c.pos_generale = 1
 ORDER BY pays;
 
--- B INTERSECT : liste les pays qui ont à la fois organisé et remporté une édition, pour repérer ceux qui ont gagné chez eux.
+-- 3-B INTERSECT : liste les pays qui ont à la fois organisé et remporté une édition, pour repérer ceux qui ont gagné chez eux.
 
 SELECT pays_hote AS pays
 FROM P03_Edition
@@ -119,7 +119,7 @@ INNER JOIN P03_Classement c ON c.id_equipe = q.id_equipe
 WHERE c.pos_generale = 1
 ORDER BY pays;
 
--- C  EXCEPT : liste les équipes de l'édition 2025 absentes de 1991, pour identifier les nouvelles nations arrivées dans la compétition.
+-- 3-C  EXCEPT : liste les équipes de l'édition 2025 absentes de 1991, pour identifier les nouvelles nations arrivées dans la compétition.
 
 SELECT q.nom_equipe
 FROM P03_Equipe q
@@ -156,7 +156,8 @@ WHERE id_equipe IN (
     FROM P03_Classement
     WHERE pos_poule = 1
 );
---4-c requet avec un select dans la claus from qui mon le nombre et la capacité moyenne des stades d'une ville 
+--4-C requet avec un select dans la claus from qui mon le nombre et la capacité moyenne des stades d'une ville 
+
 SELECT t.ville_stade , t.nb_stade , t.cap_moy
 FROM (
   SELECT ville_stade , COUNT(*) as nb_stade, AVG(capacite_stade) as cap_moy
@@ -165,8 +166,21 @@ FROM (
 )t
 WHERE t.cap_moy > 4000;
 
--- 4-G Sous-requête avec ALL : affiche les 34 équipes qui ont strictement plus de points de poule que toutes les autres équipes de leur poule (même édition).
--- Utile pour identifier les vainqueurs de poule sans ambiguïté ; en cas d'égalité en tête, aucune équipe n'est renvoyée pour cette poule.
+-- 4-D Sous-requête imbriquée dans une autre sous-requête : affiche les 156 joueuses de l'équipe championne de l'édition 2022 (Nouvelle-Zélande). 
+-- Utile pour connaître l'effectif du vainqueur sans en connaître l'identifiant ; la sous-requête la plus interne trouve l'édition, la suivante trouve l'équipe classée 1re.
+
+SELECT J.nom_joueuse, J.prenom_joueuse, J.poste
+FROM P03_Joueuse J
+WHERE J.id_equipe = (SELECT C.id_equipe
+   FROM P03_Classement C
+   WHERE C.pos_generale = 1
+   AND C.id_edition = (SELECT E.id_edition
+   FROM P03_Edition E
+   WHERE E.annee_edition = 2022))
+ORDER BY J.nom_joueuse;
+
+-- 4-G Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
+
 
 SELECT c1.id_equipe, c1.id_edition, c1.pts_poule
 FROM P03_Classement c1
@@ -197,9 +211,9 @@ SELECT J.id_joueuse, J.nom_joueuse, J.prenom_joueuse
 FROM P03_Joueuse J
 WHERE J.id_joueuse IN (SELECT F.id_joueuse
                        FROM P03_Feuille_Match F
-                         INNER JOIN P03_Match M ON M.id_match = F.id_match
+                       INNER JOIN P03_Match M ON M.id_match = F.id_match
                        WHERE F.titulaire = 1
-                         AND M.phase_match = 'finale')
+                       AND M.phase_match = 'finale')
 ORDER BY J.nom_joueuse, J.prenom_joueuse;
 
 -- 5-C Quelle requête est la plus efficace ?
@@ -208,6 +222,8 @@ ORDER BY J.nom_joueuse, J.prenom_joueuse;
 -- La jointure (5-a) produit d'abord 300 lignes (une par joueuse et par finale jouée), puis doit éliminer les doublons avec DISTINCT, ce qui ajoute une étape de tri ou de hachage.
 -- Sur cette petite base les temps sont quasi identiques (environ 0,7 ms chacune sous PostgreSQL) ; l'écart se creuserait avec de gros volumes.
 -- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase) ; la sous-requête ne le permet pas.
+
+-- QUESTION 6 
 
 -- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533).
 -- Utile pour décrire l'ensemble des infrastructures de la compétition.
@@ -227,7 +243,21 @@ SELECT COUNT(*) AS nb_joueuses,
        COUNT(*) - COUNT(date_naissance) AS nb_dates_inconnues
 FROM P03_Joueuse;
 
+-- QUESTION 7
+
+-- 7-2 Plusieurs agrégats (SUM, AVG, MAX) avec GROUP BY
+-- Objectif : comparer les équipes sur l'ensemble des éditions
+-- (moyenne des résultat obtenue sur les différentes édition).
+
+SELECT e.nom_equipe, AVG(c.pos_generale) AS moyenne_generale
+FROM P03_Equipe e
+JOIN P03_Classement c ON c.id_equipe = e.id_equipe
+GROUP BY e.id_equipe, e.nom_equipe
+ORDER BY moyenne_generale ASC;
+
+
 -- Question 8
+
 -- 8-A HAVING avec COUNT : affiche les 12 équipes qui ont plus de 100 joueuses recensées dans la base, utile pour repérer les nations les mieux documentées ; HAVING filtre après le regroupement, car la condition porte sur un résultat de COUNT (WHERE ne peut pas le faire).
 
 SELECT Q.nom_equipe, COUNT() AS nb_joueuses
@@ -246,7 +276,19 @@ GROUP BY Q.id_equipe, Q.nom_equipe
 HAVING AVG(S.essais) > 5
 ORDER BY essais_par_match DESC, Q.nom_equipe;
 
- -- 10-A PARTITION BY et ORDER BY avec ROW_NUMBER et RANK : numérote les équipes de chaque édition selon leur classement général.
+
+--QUESTION 9
+
+SELECT j1.nom_joueuse AS joueuse_1, j2.nom_joueuse AS joueuse_2, j1.poste, j1.id_equipe
+FROM P03_Joueuse j1
+JOIN P03_Joueuse j2 ON j1.id_equipe = j2.id_equipe
+AND j1.poste = j2.poste
+AND j1.id_joueuse < j2.id_joueuse
+ORDER BY j1.id_equipe, j1.poste;
+
+--Question 10
+
+-- 10-A PARTITION BY et ORDER BY avec ROW_NUMBER et RANK : numérote les équipes de chaque édition selon leur classement général.
 -- Utile pour obtenir le rang de chaque nation par édition ; ROW_NUMBER départage les ex æquo arbitrairement (3 et 4 pour la Nouvelle-Zélande et la France en 1991) alors que RANK leur donne le même rang (3 et 3).
 
 SELECT E.annee_edition, Q.nom_equipe, C.pos_generale,
@@ -256,3 +298,28 @@ FROM P03_Classement C
   INNER JOIN P03_Edition E ON E.id_edition = C.id_edition
   INNER JOIN P03_Equipe Q ON Q.id_equipe = C.id_equipe
 ORDER BY E.annee_edition, C.pos_generale, Q.nom_equipe;
+
+-- 10-B Cadre ROWS et RANGE : compte cumulativement les matchs de l'édition 2022 au fil des dates.
+-- Utile pour suivre l'avancement du tournoi ; ROWS compte ligne par ligne (1, 2, 3), alors que RANGE regroupe les matchs de même date (3, 3, 3), d'où des valeurs différentes les jours à plusieurs matchs.
+
+SELECT M.date_match, M.phase_match,
+  COUNT(*) OVER (ORDER BY M.date_match, M.id_match
+      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumul_rows,
+  COUNT(*) OVER (ORDER BY M.date_match
+      RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumul_range
+FROM P03_Match M
+  INNER JOIN P03_Edition E ON E.id_edition = M.id_edition
+WHERE E.annee_edition = 2022
+ORDER BY M.date_match, M.id_match;
+
+
+-- 10-C LAG avec PARTITION BY : affiche pour chaque équipe son classement général et celui de l'édition précédente, avec la progression (positive si elle a gagné des places).
+-- utile pour suivre l'évolution de chaque nation d'une édition à l'autre ; la première participation n'a pas d'édition précédente (NULL).
+
+SELECT Q.nom_equipe, E.annee_edition, C.pos_generale,
+       LAG(C.pos_generale) OVER (PARTITION BY C.id_equipe ORDER BY E.annee_edition) AS pos_precedente,
+       LAG(C.pos_generale) OVER (PARTITION BY C.id_equipe ORDER BY E.annee_edition) - C.pos_generale AS progression
+FROM P03_Classement C
+  INNER JOIN P03_Edition E ON E.id_edition = C.id_edition
+  INNER JOIN P03_Equipe Q ON Q.id_equipe = C.id_equipe
+ORDER BY Q.nom_equipe, E.annee_edition;
