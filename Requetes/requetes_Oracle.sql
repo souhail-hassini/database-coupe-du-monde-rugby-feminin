@@ -209,7 +209,6 @@ WHERE F.titulaire = 1
   AND M.phase_match = 'finale'
 ORDER BY J.nom_joueuse, J.prenom_joueuse;
 
-
 -- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533), utile pour décrire l'ensemble des infrastructures de la compétition.
 
 -- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533).
