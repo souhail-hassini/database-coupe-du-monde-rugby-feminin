@@ -220,6 +220,13 @@ WHERE J.id_joueuse IN (SELECT F.id_joueuse
                        AND M.phase_match = 'finale')
 ORDER BY J.nom_joueuse, J.prenom_joueuse;
 
+-- 5-C Quelle requête est la plus efficace ?
+
+-- La sous-requête (5-B) est plus adaptée : l'optimiseur la transforme en semi-jointure, qui s'arrête dès qu'une correspondance est trouvée pour une joueuse et ne produit que 245 lignes.
+-- La jointure (5-A) produit d'abord 300 lignes (une par joueuse et par finale jouée), puis doit éliminer les doublons avec DISTINCT, ce qui ajoute une étape de tri ou de hachage.
+-- Sur cette petite base les temps sont quasi identiques sous Oracle (à compléter avec vos mesures) ; l'écart se creuserait avec de gros volumes.
+-- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase) ; la sous-requête ne le permet pas.
+
 
 -- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533), utile pour décrire l'ensemble des infrastructures de la compétition.
 
