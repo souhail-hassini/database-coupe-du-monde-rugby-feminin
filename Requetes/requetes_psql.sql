@@ -12,18 +12,18 @@ ORDER BY id_equipe, nom_joueuse;
 -- 2-A-1 (syntaxe a) : affiche les 10 finales avec leur édition et leur stade, pour savoir où chaque finale s'est jouée.
 
 SELECT E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
-FROM P03_Edition  E, P03_Match M, P03_Stade S
-WHERE E.id_edition = M.id_edition
-  AND M.id_stade = S.id_stade
-  AND M.phase_match = 'finale'
+FROM P03_Edition  E
+INNER JOIN P03_Match M ON E.id_edition = M.id_edition
+INNER JOIN P03_Stade S ON M.id_stade = S.id_stade
+  WHERE M.phase_match = 'finale'
 ORDER BY E.annee_edition;
 
 -- (syntaxe b) :  même résultat avec INNER JOIN ... ON.
 
 SELECT E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
 FROM P03_Edition E
-  INNER JOIN P03_Match M ON E.id_edition = M.id_edition
-  INNER JOIN P03_Stade S ON M.id_stade = S.id_stade
+  NATURAL JOIN P03_Match M 
+  NATURAL JOIN P03_Stade S
 WHERE M.phase_match = 'finale'
 ORDER BY E.annee_edition;
 
@@ -31,18 +31,18 @@ ORDER BY E.annee_edition;
 -- Jointure interne de 5 tables (Edition - Match - Feuille_match - Joueuse - Equipe)
 
 SELECT J.nom_joueuse, J.prenom_joueuse, J.poste, Q.nom_equipe
-FROM P03_Edition E, P03_Match M, P03_Feuille_Match F, P03_Joueuse J, P03_Equipe  Q
+FROM P03_Edition E, 
 WHERE E.id_edition = M.id_edition
-  AND M.id_match = F.id_match
-  AND F.id_joueuse = J.id_joueuse
-  AND J.id_equipe = Q.id_equipe
-  AND E.annee_edition = 2022
+  INNER JOIN P03_Match M ON E.id_edition = M.id_edition
+  INNER JOIN P03_Feuille_Match F ON M.id_match = F.id_match
+  INNER JOIN P03_Joueuse J ON F.id_joueuse = J.id_joueuse
+  INNER JOIN P03_Equipe Q ON J.id_equipe = Q.id_equipe
+WHERE E.annee_edition = 2022
   AND M.phase_match = 'finale'
   AND F.titulaire = 1
 ORDER BY Q.nom_equipe, J.nom_joueuse;
 
--- 2-A-2 (syntaxe b) : même résultat avec INNER JOIN ... ON.
--- Les 4 jointures sont dans ON ; WHERE garde la finale 2022 et les titulaires (titulaire = 1).
+-- 2-A-2 (syntaxe b) : même résultat avec NATURAL JOIN, la jointure se fait automatiquement sur id_equipe, id_joueuse, id_match et id_edition.
 
 SELECT J.nom_joueuse, J.prenom_joueuse, J.poste, Q.nom_equipe
 FROM P03_Edition  E
@@ -55,23 +55,30 @@ WHERE E.annee_edition = 2022
   AND F.titulaire = 1
 ORDER BY Q.nom_equipe, J.nom_joueuse;
 
--- 2-B-1 jointure externe qui montre le nombre de joueses des equipes, si il y a des equipes avec 0 joeuse alors la jointure externes les affiches quand même 
--- si en revanche aucune equipe n'est vide alors cette requete a le même résultat avec une jointure interne
+-- 2-B-1 LEFT OUTER JOIN (version externe de 2-A-1) : affiche pour chaque édition sa finale et son stade, même si une édition n'avait pas de finale.
+-- Résultat identique à 2-A-1 (10 lignes) car chaque édition a une finale avec un stade.
 
-SELECT DISTINCT e.nom_equipe ,COUNT(j.id_joueuse) as nb_joueuses
-FROM P03_Equipe e
-LEFT JOIN P03_Joueuse j
-ON j.id_equipe = e.id_equipe
-GROUP BY e.id_equipe , e.nom_equipe;
+SELECT  E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
+FROM P03_Equipe E
+  LEFT OUTER JOIN P03_Match M ON E.id_edition = M.id_edition AND M.phase_match = 'finale'
+  LEFT OUTER JOIN P03_Stade S ON M.id_stade = S.id_stade
+ORDER BY E.annee_edition;
 
--- 2-B-2 jointure externe qui donne le nombre de match comptablisé dans le stade, si le stade compte 0 match (ce qui est possible car permis dans la table) alors cette requete l'affiche quand même 
--- si il y au moins 1 match dans chaque stade alors elle est iddentique à une jointure interne
+-- 2-B-2 LEFT OUTER JOIN (version externe de 2-A-2) : affiche pour chaque équipe son nombre de titulaires dans la finale 2022, y compris les équipes qui n'y étaient pas (0).
+-- Résultat différent de 2-A-2 : 24 lignes au lieu de 30, les deux finalistes (Angleterre et Nouvelle-Zélande) ont 15 titulaires.
 
-SELECT DISTINCT s.nom_stade , COUNT(m.id_match)as nb_match
-FROM P03_Stade s
-LEFT JOIN P03_Match m 
-ON m.id_stade = s.id_stade
-GROUP BY s.id_stade,s.nom_stade;
+SELECT Q.nom_equipe, COUNT(T.id_joueuse) AS nb_titulaires_finale
+FROM P03_Equipe Q
+  LEFT OUTER JOIN P03_Joueuse J ON J.id_equipe = Q.id_equipe
+  LEFT OUTER JOIN (SELECT F.id_joueuse
+   FROM P03_Feuille_Match F
+      INNER JOIN P03_Match M ON M.id_match = F.id_match
+      INNER JOIN P03_Edition E ON E.id_edition = M.id_edition
+  WHERE E.annee_edition = 2022
+    AND M.phase_match = 'finale'
+    AND F.titulaire = 1) T ON T.id_joueuse = J.id_joueuse
+GROUP BY Q.id_equipe, Q.nom_equipe
+ORDER BY nb_titulaires_finale DESC, Q.nom_equipe;
 
 -- 2-C-1 Produit cartésien (virgule) restreint par WHERE : même résultat que 2-A-1 (10 finales) ; sans la restriction, on obtiendrait toutes les combinaisons édition x match x stade.
 
@@ -94,6 +101,9 @@ WHERE E.id_edition = M.id_edition
   AND M.phase_match = 'finale'
   AND F.titulaire = 1
 ORDER BY Q.nom_equipe, J.nom_joueuse;
+
+-- 2D -- 2-D Comparaison des temps d'exécution sous MySQL (SET profiling = 1 puis SHOW PROFILES, médiane de 7 exécutions) :
+
 
 -- QUESTION 3
 
@@ -136,8 +146,8 @@ ORDER BY nom_equipe;
 
 -- QUESTION 4
 
--- 4-a Sous-requête avec = : affiche les 26 matchs de l'édition 2022, utile pour consulter le calendrier d'une édition sans connaître son identifiant 
--- (la sous-requête renvoie une seule valeur, l'id de l'édition).
+-- 4-A Sous-requête avec = : affiche les 26 matchs de l'édition 2022
+-- Utile pour consulter le calendrier d'une édition sans connaître son identifiant 
 
 SELECT M.id_match, M.date_match, M.phase_match
  FROM P03_Match  M
@@ -156,15 +166,17 @@ WHERE id_equipe IN (
     FROM P03_Classement
     WHERE pos_poule = 1
 );
---4-C requet avec un select dans la claus from qui mon le nombre et la capacité moyenne des stades d'une ville 
 
-SELECT t.ville_stade , t.nb_stade , t.cap_moy
-FROM (
-  SELECT ville_stade , COUNT(*) as nb_stade, AVG(capacite_stade) as cap_moy
+-- 4-C Sous-requête dans la clause FROM : affiche les 22 villes dont la capacité moyenne des stades dépasse 4 000 places, avec leur nombre de stades.
+-- Utile pour repérer les villes capables d'accueillir de grands matchs.
+
+SELECT T.ville_stade , T.nb_stade , T.cap_moy
+FROM (SELECT ville_stade , COUNT() as nb_stade, ROUND(AVG(capacite_stade)) as cap_moy
   FROM P03_Stade 
-  GROUP BY ville_stade
-)t
-WHERE t.cap_moy > 4000;
+  GROUP BY ville_stade) T
+WHERE T.cap_moy > 4000;
+ORDER BY T.cap_moy DESC, T.ville_stade;
+
 
 -- 4-D Sous-requête imbriquée dans une autre sous-requête : affiche les 156 joueuses de l'équipe championne de l'édition 2022 (Nouvelle-Zélande). 
 -- Utile pour connaître l'effectif du vainqueur sans en connaître l'identifiant ; la sous-requête la plus interne trouve l'édition, la suivante trouve l'équipe classée 1re.
@@ -179,7 +191,30 @@ WHERE J.id_equipe = (SELECT C.id_equipe
    WHERE E.annee_edition = 2022))
 ORDER BY J.nom_joueuse;
 
+-- 4-E Sous-requête synchronisée (corrélée) : affiche la joueuse la plus âgée de chaque équipe (23 équipes).
+-- Utile pour connaître le doyen de chaque nation ; la sous-requête est recalculée pour chaque joueuse car elle dépend de son équipe (J.id_equipe), et les joueuses sans date de naissance sont ignorées.
+
+SELECT Q.nom_equipe, J.nom_joueuse, J.prenom_joueuse, J.date_naissance
+FROM P03_Joueuse J
+  INNER JOIN P03_Equipe Q ON Q.id_equipe = J.id_equipe
+WHERE J.date_naissance = (SELECT MIN(J2.date_naissance)
+    FROM P03_Joueuse J2
+    WHERE J2.id_equipe = J.id_equipe)
+ORDER BY J.date_naissance, Q.nom_equipe;
+
+-- 4-F Sous-requête avec ANY : affiche les 20 stades dont la capacité dépasse celle d'au moins un stade ayant accueilli une finale (le plus petit en compte 5 000).
+-- Utile pour repérer les stades assez grands pour organiser une finale.
+
+SELECT S.nom_stade, S.ville_stade, S.capacite_stade
+FROM P03_Stade S
+WHERE S.capacite_stade > ANY (SELECT S2.capacite_stade
+        FROM P03_Stade S2
+        INNER JOIN P03_Match M ON M.id_stade = S2.id_stade
+        WHERE M.phase_match = 'finale')
+ORDER BY S.capacite_stade DESC, S.nom_stade;
+
 -- 4-G Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
+-- Utile pour identifier les vainqueurs de poule sans ambiguïté ; en cas d'égalité en tête, aucune équipe n'est renvoyée pour cette poule.
 
 
 SELECT c1.id_equipe, c1.id_edition, c1.pts_poule
@@ -245,18 +280,27 @@ FROM P03_Joueuse;
 
 -- QUESTION 7
 
--- 7-2 Plusieurs agrégats (SUM, AVG, MAX) avec GROUP BY
--- Objectif : comparer les équipes sur l'ensemble des éditions
--- (moyenne des résultat obtenue sur les différentes édition).
+-- 7-1 GROUP BY avec COUNT : compte les joueuses par poste.
+-- Utile pour repérer les postes les plus et les moins représentés (troisième ligne : 449, arrière : 155).
 
-SELECT e.nom_equipe, AVG(c.pos_generale) AS moyenne_generale
-FROM P03_Equipe e
-JOIN P03_Classement c ON c.id_equipe = e.id_equipe
-GROUP BY e.id_equipe, e.nom_equipe
-ORDER BY moyenne_generale ASC;
+SELECT poste, COUNT(*) AS nb_joueuses
+FROM P03_Joueuse
+GROUP BY poste
+ORDER BY nb_joueuses DESC;
 
 
--- Question 8
+-- 7-2 GROUP BY avec COUNT, MIN, MAX et AVG : affiche pour chaque équipe son nombre d'éditions jouées, sa meilleure et sa pire place et sa place moyenne.
+-- Utile pour comparer les nations sur l'ensemble de la compétition (l'Angleterre a la meilleure moyenne : 1,8 sur 10 éditions).
+
+SELECT Q.nom_equipe, COUNT(*) AS nb_editions, MIN(C.pos_generale) AS meilleure_place, 
+                     MAX(C.pos_generale) AS pire_place, ROUND(AVG(c.pos_generale)) AS moyenne_generale
+FROM P03_Equipe Q
+JOIN P03_Classement c ON C.id_equipe = Q.id_equipe
+GROUP BY Q.id_equipe, Q.nom_equipe
+ORDER BY place_moyenne Q.nom_equipe;
+
+
+-- QUESTION 8
 
 -- 8-A HAVING avec COUNT : affiche les 12 équipes qui ont plus de 100 joueuses recensées dans la base, utile pour repérer les nations les mieux documentées ; HAVING filtre après le regroupement, car la condition porte sur un résultat de COUNT (WHERE ne peut pas le faire).
 
@@ -267,7 +311,8 @@ GROUP BY Q.id_equipe, Q.nom_equipe
 HAVING COUNT() > 100
 ORDER BY nb_joueuses DESC, Q.nom_equipe;
 
--- 8-B HAVING avec AVG : affiche les équipes qui marquent en moyenne plus de 5 essais par match (la Nouvelle-Zélande avec 7,0 et l'Angleterre avec 5,7), utile pour identifier les équipes les plus offensives de la compétition.
+-- 8-B HAVING avec AVG : affiche les équipes qui marquent en moyenne plus de 5 essais par match (la Nouvelle-Zélande avec 7,0 et l'Angleterre avec 5,7).
+-- Utile pour identifier les équipes les plus offensives de la compétition.
 
 SELECT Q.nom_equipe, COUNT(*) AS nb_matchs, ROUND(AVG(S.essais), 1) AS essais_par_match
 FROM P03_Score S
@@ -279,12 +324,18 @@ ORDER BY essais_par_match DESC, Q.nom_equipe;
 
 --QUESTION 9
 
-SELECT j1.nom_joueuse AS joueuse_1, j2.nom_joueuse AS joueuse_2, j1.poste, j1.id_equipe
-FROM P03_Joueuse j1
-JOIN P03_Joueuse j2 ON j1.id_equipe = j2.id_equipe
-AND j1.poste = j2.poste
-AND j1.id_joueuse < j2.id_joueuse
-ORDER BY j1.id_equipe, j1.poste;
+-- 9 Auto-jointure sur P03_Score : associe sur une même ligne les deux équipes d'un même match avec leurs essais.
+-- Utile pour lire chaque rencontre sur une seule ligne (la table Score a une ligne par équipe et par match).
+
+
+SELECT M.date_match, M.phase_match, Q1.nom_equipe AS equipe_1, S1.essais AS essais_1, 
+                                    S2.essais AS essais_2, Q2.nom_equipe AS equipe_2
+FROM P03_Score S1
+JOIN P03_Score S2 ON S2.id_match = S1.id_match AND S1.id_equipe < S2.id_equipe
+JOIN P03_Match M ON M.id_match = S1.id_match
+JOIN P03_Equipe Q1 ON Q1.id_equipe = S1.id_equipe
+JOIN P03_Equipe Q2 ON Q2.id_equipe = S2.id_equipe
+ORDER BY M.date_match, M.id_match;
 
 --Question 10
 
