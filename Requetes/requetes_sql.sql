@@ -269,10 +269,12 @@ ORDER BY J.nom_joueuse, J.prenom_joueuse;
 -- Sur cette petite base les temps sont quasi identiques (environ 0,7 ms chacune sous PostgreSQL) ; l'écart se creuserait avec de gros volumes.
 -- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase) ; la sous-requête ne le permet pas.
 
+-- QUESTION 6
+
 -- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533).
 -- Utile pour décrire l'ensemble des infrastructures de la compétition.
 
-SELECT COUNT() AS nb_stades,
+SELECT COUNT(*) AS nb_stades,
        MIN(capacite_stade) AS capacite_min,
        MAX(capacite_stade) AS capacite_max,
        ROUND(AVG(capacite_stade)) AS capacite_moyenne,
@@ -282,14 +284,15 @@ FROM P03_Stade;
 -- 6-B COUNT() et COUNT(colonne) : compare le nombre de joueuses (2 420) et le nombre de dates de naissance renseignées (2 053).
 -- Utile pour mesurer les données manquantes (367 dates inconnues) ; COUNT(colonne) ignore les valeurs NULL, contrairement à COUNT().
 
-SELECT COUNT() AS nb_joueuses,
+SELECT COUNT(*) AS nb_joueuses,
        COUNT(date_naissance) AS nb_dates_connues,
        COUNT(*) - COUNT(date_naissance) AS nb_dates_inconnues
 FROM P03_Joueuse;
 
--- 7-1 Agrégation (COUNT) avec GROUP BY
--- Objectif : connaître la répartition des joueuses selon leur poste,
--- pour repérer les postes les plus et les moins représentés dans la compétition.
+-- QUESTION 7
+
+-- 7-1 GROUP BY avec COUNT : compte les joueuses par poste.
+-- Utile pour repérer les postes les plus et les moins représentés (troisième ligne : 449, arrière : 155).
 
 SELECT poste, COUNT(*) AS nb_joueuses
 FROM P03_Joueuse
@@ -297,25 +300,26 @@ GROUP BY poste
 ORDER BY nb_joueuses DESC;
 
 
--- 7-2 Plusieurs agrégats (SUM, AVG, MAX) avec GROUP BY
--- Objectif : comparer les équipes sur l'ensemble des éditions
--- (moyenne des résultat obtenue sur les différentes édition).
+-- 7-2 GROUP BY avec COUNT, MIN, MAX et AVG : affiche pour chaque équipe son nombre d'éditions jouées, sa meilleure et sa pire place et sa place moyenne.
+-- Utile pour comparer les nations sur l'ensemble de la compétition (l'Angleterre a la meilleure moyenne : 1,8 sur 10 éditions).
 
-SELECT e.nom_equipe, AVG(c.pos_generale) AS moyenne_generale
-FROM P03_Equipe e
-JOIN P03_Classement c ON c.id_equipe = e.id_equipe
-GROUP BY e.id_equipe, e.nom_equipe
-ORDER BY moyenne_generale ASC;
+SELECT Q.nom_equipe, COUNT(*) AS nb_editions, MIN(C.pos_generale) AS meilleure_place, 
+                     MAX(C.pos_generale) AS pire_place, ROUND(AVG(C.pos_generale), 1) AS place_moyenne
+FROM P03_Equipe Q
+JOIN P03_Classement C ON C.id_equipe = Q.id_equipe
+GROUP BY Q.id_equipe, Q.nom_equipe
+ORDER BY place_moyenne, Q.nom_equipe; 
 
--- Question 8
+-- QUESTION 8
+
 -- 8-A HAVING avec COUNT : affiche les 12 équipes qui ont plus de 100 joueuses recensées dans la base.
 -- Utile pour repérer les nations les mieux documentées ; HAVING filtre après le regroupement, car la condition porte sur un résultat de COUNT (WHERE ne peut pas le faire).
 
-SELECT Q.nom_equipe, COUNT() AS nb_joueuses
+SELECT Q.nom_equipe, COUNT(*) AS nb_joueuses
 FROM P03_Equipe Q
   INNER JOIN P03_Joueuse J ON J.id_equipe = Q.id_equipe
 GROUP BY Q.id_equipe, Q.nom_equipe
-HAVING COUNT() > 100
+HAVING COUNT(*) > 100
 ORDER BY nb_joueuses DESC, Q.nom_equipe;
 
 -- 8-B HAVING avec AVG : affiche les équipes qui marquent en moyenne plus de 5 essais par match (la Nouvelle-Zélande avec 7,0 et l'Angleterre avec 5,7).
@@ -328,17 +332,21 @@ GROUP BY Q.id_equipe, Q.nom_equipe
 HAVING AVG(S.essais) > 5
 ORDER BY essais_par_match DESC, Q.nom_equipe;
 
--- 9 Auto-jointure sur P03_Joueuse
--- Objectif : associer sur une même ligne deux joueuses différentes de la même équipe et jouant au même poste 
+-- QUESTION 9
 
-SELECT j1.nom_joueuse AS joueuse_1, j2.nom_joueuse AS joueuse_2, j1.poste, j1.id_equipe
-FROM P03_Joueuse j1
-JOIN P03_Joueuse j2 ON j1.id_equipe = j2.id_equipe
-AND j1.poste = j2.poste
-AND j1.id_joueuse < j2.id_joueuse
-ORDER BY j1.id_equipe, j1.poste;
+-- 9 Auto-jointure sur P03_Score : associe sur une même ligne les deux équipes d'un même match avec leurs essais.
+-- Utile pour lire chaque rencontre sur une seule ligne (la table Score a une ligne par équipe et par match).
 
--- Question 10
+SELECT M.date_match, M.phase_match, Q1.nom_equipe AS equipe_1, S1.essais AS essais_1, 
+                                    S2.essais AS essais_2, Q2.nom_equipe AS equipe_2
+FROM P03_Score S1
+JOIN P03_Score S2 ON S2.id_match = S1.id_match AND S1.id_equipe < S2.id_equipe
+JOIN P03_Match M ON M.id_match = S1.id_match
+JOIN P03_Equipe Q1 ON Q1.id_equipe = S1.id_equipe
+JOIN P03_Equipe Q2 ON Q2.id_equipe = S2.id_equipe
+ORDER BY M.date_match, M.id_match;
+
+-- QUESTION 10
 
 -- 10-A PARTITION BY et ORDER BY avec ROW_NUMBER et RANK : numérote les équipes de chaque édition selon leur classement général.
 -- Utile pour obtenir le rang de chaque nation par édition ; ROW_NUMBER départage les ex æquo arbitrairement (3 et 4 pour la Nouvelle-Zélande et la France en 1991) alors que RANK leur donne le même rang (3 et 3).
@@ -366,7 +374,7 @@ ORDER BY M.date_match, M.id_match;
 
 
 -- 10-C LAG avec PARTITION BY : affiche pour chaque équipe son classement général et celui de l'édition précédente, avec la progression (positive si elle a gagné des places).
--- utile pour suivre l'évolution de chaque nation d'une édition à l'autre ; la première participation n'a pas d'édition précédente (NULL).
+-- Utile pour suivre l'évolution de chaque nation d'une édition à l'autre ; la première participation n'a pas d'édition précédente (NULL).
 
 SELECT Q.nom_equipe, E.annee_edition, C.pos_generale,
        LAG(C.pos_generale) OVER (PARTITION BY C.id_equipe ORDER BY E.annee_edition) AS pos_precedente,

@@ -203,9 +203,9 @@ SELECT J.id_joueuse, J.nom_joueuse, J.prenom_joueuse
 FROM P03_Joueuse J
 WHERE J.id_joueuse IN (SELECT F.id_joueuse
                        FROM P03_Feuille_Match F
-                         INNER JOIN P03_Match M ON M.id_match = F.id_match
+                       INNER JOIN P03_Match M ON M.id_match = F.id_match
                        WHERE F.titulaire = 1
-                         AND M.phase_match = 'finale')
+                       AND M.phase_match = 'finale')
 ORDER BY J.nom_joueuse, J.prenom_joueuse;
 
 -- 5-C Quelle requête est la plus efficace ?
@@ -214,6 +214,8 @@ ORDER BY J.nom_joueuse, J.prenom_joueuse;
 -- La jointure (5-a) produit d'abord 300 lignes (une par joueuse et par finale jouée), puis doit éliminer les doublons avec DISTINCT, ce qui ajoute une étape de tri ou de hachage.
 -- Sur cette petite base les temps sont quasi identiques (environ 0,7 ms chacune sous PostgreSQL) ; l'écart se creuserait avec de gros volumes.
 -- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase) ; la sous-requête ne le permet pas.
+
+-- QUESTION 6 
 
 -- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533), utile pour décrire l'ensemble des infrastructures de la compétition.
 
@@ -231,7 +233,10 @@ SELECT COUNT() AS nb_joueuses,
        COUNT(*) - COUNT(date_naissance) AS nb_dates_inconnues
 FROM P03_Joueuse;
 
+-- QUESTION 7
+
 -- Question 8
+
 -- 8-A HAVING avec COUNT : affiche les 12 équipes qui ont plus de 100 joueuses recensées dans la base, utile pour repérer les nations les mieux documentées ; HAVING filtre après le regroupement, car la condition porte sur un résultat de COUNT (WHERE ne peut pas le faire).
 
 SELECT Q.nom_equipe, COUNT() AS nb_joueuses
@@ -250,6 +255,10 @@ GROUP BY Q.id_equipe, Q.nom_equipe
 HAVING AVG(S.essais) > 5
 ORDER BY essais_par_match DESC, Q.nom_equipe;
 
+--QUESTION 9
+
+--Question 10
+
 -- 10-A PARTITION BY et ORDER BY avec ROW_NUMBER et RANK : numérote les équipes de chaque édition selon leur classement général, utile pour obtenir le rang de chaque nation par édition ; ROW_NUMBER départage les ex æquo arbitrairement (3 et 4 pour la Nouvelle-Zélande et la France en 1991) alors que RANK leur donne le même rang (3 et 3).
 
 SELECT E.annee_edition, Q.nom_equipe, C.pos_generale,
@@ -259,3 +268,28 @@ FROM P03_Classement C
   INNER JOIN P03_Edition E ON E.id_edition = C.id_edition
   INNER JOIN P03_Equipe Q ON Q.id_equipe = C.id_equipe
 ORDER BY E.annee_edition, C.pos_generale, Q.nom_equipe;
+
+-- 10-B Cadre ROWS et RANGE : compte cumulativement les matchs de l'édition 2022 au fil des dates.
+-- Utile pour suivre l'avancement du tournoi ; ROWS compte ligne par ligne (1, 2, 3), alors que RANGE regroupe les matchs de même date (3, 3, 3), d'où des valeurs différentes les jours à plusieurs matchs.
+
+SELECT M.date_match, M.phase_match,
+  COUNT(*) OVER (ORDER BY M.date_match, M.id_match
+      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumul_rows,
+  COUNT(*) OVER (ORDER BY M.date_match
+      RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumul_range
+FROM P03_Match M
+  INNER JOIN P03_Edition E ON E.id_edition = M.id_edition
+WHERE E.annee_edition = 2022
+ORDER BY M.date_match, M.id_match;
+
+
+-- 10-C LAG avec PARTITION BY : affiche pour chaque équipe son classement général et celui de l'édition précédente, avec la progression (positive si elle a gagné des places).
+-- utile pour suivre l'évolution de chaque nation d'une édition à l'autre ; la première participation n'a pas d'édition précédente (NULL).
+
+SELECT Q.nom_equipe, E.annee_edition, C.pos_generale,
+       LAG(C.pos_generale) OVER (PARTITION BY C.id_equipe ORDER BY E.annee_edition) AS pos_precedente,
+       LAG(C.pos_generale) OVER (PARTITION BY C.id_equipe ORDER BY E.annee_edition) - C.pos_generale AS progression
+FROM P03_Classement C
+  INNER JOIN P03_Edition E ON E.id_edition = C.id_edition
+  INNER JOIN P03_Equipe Q ON Q.id_equipe = C.id_equipe
+ORDER BY Q.nom_equipe, E.annee_edition;
