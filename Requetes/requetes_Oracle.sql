@@ -209,6 +209,18 @@ WHERE F.titulaire = 1
   AND M.phase_match = 'finale'
 ORDER BY J.nom_joueuse, J.prenom_joueuse;
 
+-- 5-B Version sous-requête (IN) : même résultat (245 joueuses) sans DISTINCT, car chaque joueuse est testée une seule fois.
+
+SELECT J.id_joueuse, J.nom_joueuse, J.prenom_joueuse
+FROM P03_Joueuse J
+WHERE J.id_joueuse IN (SELECT F.id_joueuse
+                       FROM P03_Feuille_Match F
+                       INNER JOIN P03_Match M ON M.id_match = F.id_match
+                       WHERE F.titulaire = 1
+                       AND M.phase_match = 'finale')
+ORDER BY J.nom_joueuse, J.prenom_joueuse;
+
+
 -- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533), utile pour décrire l'ensemble des infrastructures de la compétition.
 
 -- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533).
