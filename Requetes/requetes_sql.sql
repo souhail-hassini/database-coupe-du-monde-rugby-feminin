@@ -287,6 +287,26 @@ SELECT COUNT() AS nb_joueuses,
        COUNT(*) - COUNT(date_naissance) AS nb_dates_inconnues
 FROM P03_Joueuse;
 
+-- 7-1 Agrégation (COUNT) avec GROUP BY
+-- Objectif : connaître la répartition des joueuses selon leur poste,
+-- pour repérer les postes les plus et les moins représentés dans la compétition.
+
+SELECT poste, COUNT(*) AS nb_joueuses
+FROM P03_Joueuse
+GROUP BY poste
+ORDER BY nb_joueuses DESC;
+
+
+-- 7-2 Plusieurs agrégats (SUM, AVG, MAX) avec GROUP BY
+-- Objectif : comparer les équipes sur l'ensemble des éditions
+-- (moyenne des résultat obtenue sur les différentes édition).
+
+SELECT e.nom_equipe, AVG(c.pos_generale) AS moyenne_generale
+FROM P03_Equipe e
+JOIN P03_Classement c ON c.id_equipe = e.id_equipe
+GROUP BY e.id_equipe, e.nom_equipe
+ORDER BY moyenne_generale ASC;
+
 -- Question 8
 -- 8-A HAVING avec COUNT : affiche les 12 équipes qui ont plus de 100 joueuses recensées dans la base.
 -- Utile pour repérer les nations les mieux documentées ; HAVING filtre après le regroupement, car la condition porte sur un résultat de COUNT (WHERE ne peut pas le faire).
@@ -307,6 +327,16 @@ FROM P03_Score S
 GROUP BY Q.id_equipe, Q.nom_equipe
 HAVING AVG(S.essais) > 5
 ORDER BY essais_par_match DESC, Q.nom_equipe;
+
+-- 9 Auto-jointure sur P03_Joueuse
+-- Objectif : associer sur une même ligne deux joueuses différentes de la même équipe et jouant au même poste 
+
+SELECT j1.nom_joueuse AS joueuse_1, j2.nom_joueuse AS joueuse_2, j1.poste, j1.id_equipe
+FROM P03_Joueuse j1
+JOIN P03_Joueuse j2 ON j1.id_equipe = j2.id_equipe
+AND j1.poste = j2.poste
+AND j1.id_joueuse < j2.id_joueuse
+ORDER BY j1.id_equipe, j1.poste;
 
 -- Question 10
 
