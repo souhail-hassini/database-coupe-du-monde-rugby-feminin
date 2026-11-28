@@ -103,7 +103,7 @@ ORDER BY Q.nom_equipe, J.nom_joueuse;
 
 QUESTION 3 
 
--- A UNION : liste les pays qui ont organisé ou remporté une édition, sans doublon, pour mesurer le poids des nations dans la compétition.
+-- 3-A UNION : liste les pays qui ont organisé ou remporté une édition, sans doublon, pour mesurer le poids des nations dans la compétition.
 
 SELECT pays_hote AS pays
 FROM P03_Edition
@@ -114,7 +114,7 @@ JOIN P03_Classement c ON c.id_equipe = q.id_equipe
 WHERE c.pos_generale = 1
 ORDER BY pays;
 
--- B INTERSECT : liste les pays qui ont à la fois organisé et remporté une édition, pour repérer ceux qui ont gagné chez eux.
+-- 3-B INTERSECT : liste les pays qui ont à la fois organisé et remporté une édition, pour repérer ceux qui ont gagné chez eux.
 
 SELECT pays_hote AS pays
 FROM P03_Edition
@@ -125,7 +125,7 @@ JOIN P03_Classement c ON c.id_equipe = q.id_equipe
 WHERE c.pos_generale = 1
 ORDER BY pays;
 
--- C MINUS : liste les équipes de l'édition 2025 absentes de 1991, pour identifier les nouvelles nations arrivées dans la compétition.
+-- 3-C MINUS : liste les équipes de l'édition 2025 absentes de 1991, pour identifier les nouvelles nations arrivées dans la compétition.
 
 SELECT q.nom_equipe
 FROM P03_Equipe q
@@ -169,6 +169,19 @@ FROM (
   GROUP BY ville_stade
 )t
 WHERE t.cap_moy > 4000;
+
+-- 4-D Sous-requête imbriquée dans une autre sous-requête : affiche les 156 joueuses de l'équipe championne de l'édition 2022 (Nouvelle-Zélande).
+-- Utile pour connaître l'effectif du vainqueur sans en connaître l'identifiant ; la sous-requête la plus interne trouve l'édition, la suivante trouve l'équipe classée 1re.
+
+SELECT J.nom_joueuse, J.prenom_joueuse, J.poste
+FROM P03_Joueuse J
+WHERE J.id_equipe = (SELECT C.id_equipe
+   FROM P03_Classement C
+   WHERE C.pos_generale = 1
+   AND C.id_edition = (SELECT E.id_edition
+   FROM P03_Edition E
+   WHERE E.annee_edition = 2022))
+ORDER BY J.nom_joueuse;
 
 -- 4-G Sous-requête avec ALL : affiche les 34 équipes qui ont strictement plus de points de poule que toutes les autres équipes de leur poule (même édition).
 -- Utile pour identifier les vainqueurs de poule sans ambiguïté ; en cas d'égalité en tête, aucune équipe n'est renvoyée pour cette poule.
