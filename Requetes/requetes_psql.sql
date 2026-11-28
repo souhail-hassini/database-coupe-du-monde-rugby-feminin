@@ -191,6 +191,7 @@ WHERE J.id_equipe = (SELECT C.id_equipe
    WHERE E.annee_edition = 2022))
 ORDER BY J.nom_joueuse;
 
+
 -- 4-E Sous-requête synchronisée (corrélée) : affiche la joueuse la plus âgée de chaque équipe (23 équipes).
 -- Utile pour connaître le doyen de chaque nation ; la sous-requête est recalculée pour chaque joueuse car elle dépend de son équipe (J.id_equipe), et les joueuses sans date de naissance sont ignorées.
 
