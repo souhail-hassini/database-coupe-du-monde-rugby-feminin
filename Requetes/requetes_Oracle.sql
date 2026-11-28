@@ -196,6 +196,20 @@ WHERE c1.pts_poule > ALL (
       AND c2.id_equipe <> c1.id_equipe
 );
 
+-- QUESTION 5
+
+-- 5-A Version jointure : affiche les 245 joueuses titulaires dans au moins une finale, utile pour repérer les joueuses de finale ;
+-- DISTINCT est nécessaire car une joueuse titulaire de plusieurs finales apparaîtrait plusieurs fois (300 lignes avant élimination des doublons).
+
+SELECT DISTINCT J.id_joueuse, J.nom_joueuse, J.prenom_joueuse
+FROM P03_Joueuse J
+  INNER JOIN P03_Feuille_Match F ON F.id_joueuse = J.id_joueuse
+  INNER JOIN P03_Match M ON M.id_match = F.id_match
+WHERE F.titulaire = 1
+  AND M.phase_match = 'finale'
+ORDER BY J.nom_joueuse, J.prenom_joueuse;
+
+
 -- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533), utile pour décrire l'ensemble des infrastructures de la compétition.
 
 -- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533).
