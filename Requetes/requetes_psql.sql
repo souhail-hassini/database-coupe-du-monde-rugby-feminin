@@ -18,7 +18,7 @@ INNER JOIN P03_Stade S ON M.id_stade = S.id_stade
   WHERE M.phase_match = 'finale'
 ORDER BY E.annee_edition;
 
--- (syntaxe b) :  même résultat avec INNER JOIN ... ON.
+-- 2-A-1  (syntaxe b) :  même résultat avec NATURAL JOIN, la jointure se fait automatiquement sur les colonnes communes (id_edition, id_stade).
 
 SELECT E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
 FROM P03_Edition E
@@ -31,8 +31,7 @@ ORDER BY E.annee_edition;
 -- Jointure interne de 5 tables (Edition - Match - Feuille_match - Joueuse - Equipe)
 
 SELECT J.nom_joueuse, J.prenom_joueuse, J.poste, Q.nom_equipe
-FROM P03_Edition E, 
-WHERE E.id_edition = M.id_edition
+FROM P03_Edition E 
   INNER JOIN P03_Match M ON E.id_edition = M.id_edition
   INNER JOIN P03_Feuille_Match F ON M.id_match = F.id_match
   INNER JOIN P03_Joueuse J ON F.id_joueuse = J.id_joueuse
@@ -45,11 +44,11 @@ ORDER BY Q.nom_equipe, J.nom_joueuse;
 -- 2-A-2 (syntaxe b) : même résultat avec NATURAL JOIN, la jointure se fait automatiquement sur id_equipe, id_joueuse, id_match et id_edition.
 
 SELECT J.nom_joueuse, J.prenom_joueuse, J.poste, Q.nom_equipe
-FROM P03_Edition  E
-  INNER JOIN P03_Match  M ON E.id_edition = M.id_edition
-  INNER JOIN P03_Feuille_Match  F ON M.id_match = F.id_match
-  INNER JOIN P03_Joueuse J ON F.id_joueuse = J.id_joueuse
-  INNER JOIN P03_Equipe  Q ON J.id_equipe = Q.id_equipe
+FROM P03_Joueuse J
+  NATURAL JOIN P03_Equipe Q
+  NATURAL JOIN P03_Feuille_Match  F 
+  NATURAL JOIN P03_Match M
+  NATURAL JOIN P03_Edition E
 WHERE E.annee_edition = 2022
   AND M.phase_match = 'finale'
   AND F.titulaire = 1
@@ -59,7 +58,7 @@ ORDER BY Q.nom_equipe, J.nom_joueuse;
 -- Résultat identique à 2-A-1 (10 lignes) car chaque édition a une finale avec un stade.
 
 SELECT  E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
-FROM P03_Equipe E
+FROM P03_Edition E
   LEFT OUTER JOIN P03_Match M ON E.id_edition = M.id_edition AND M.phase_match = 'finale'
   LEFT OUTER JOIN P03_Stade S ON M.id_stade = S.id_stade
 ORDER BY E.annee_edition;
@@ -102,7 +101,7 @@ WHERE E.id_edition = M.id_edition
   AND F.titulaire = 1
 ORDER BY Q.nom_equipe, J.nom_joueuse;
 
--- 2D -- 2-D Comparaison des temps d'exécution sous MySQL (SET profiling = 1 puis SHOW PROFILES, médiane de 7 exécutions) :
+-- 2D -- 2-D Comparaison des temps d'exécution sous PSQL (\timing on, médiane de 7 exécutions) :
 
 
 -- QUESTION 3
@@ -171,10 +170,10 @@ WHERE id_equipe IN (
 -- Utile pour repérer les villes capables d'accueillir de grands matchs.
 
 SELECT T.ville_stade , T.nb_stade , T.cap_moy
-FROM (SELECT ville_stade , COUNT() as nb_stade, ROUND(AVG(capacite_stade)) as cap_moy
+FROM (SELECT ville_stade , COUNT(*) as nb_stade, ROUND(AVG(capacite_stade)) as cap_moy
   FROM P03_Stade 
   GROUP BY ville_stade) T
-WHERE T.cap_moy > 4000;
+WHERE T.cap_moy > 4000
 ORDER BY T.cap_moy DESC, T.ville_stade;
 
 
@@ -294,22 +293,22 @@ ORDER BY nb_joueuses DESC;
 -- Utile pour comparer les nations sur l'ensemble de la compétition (l'Angleterre a la meilleure moyenne : 1,8 sur 10 éditions).
 
 SELECT Q.nom_equipe, COUNT(*) AS nb_editions, MIN(C.pos_generale) AS meilleure_place, 
-                     MAX(C.pos_generale) AS pire_place, ROUND(AVG(c.pos_generale)) AS moyenne_generale
+                     MAX(C.pos_generale) AS pire_place, ROUND(AVG(C.pos_generale), 1) AS place_moyenne
 FROM P03_Equipe Q
-JOIN P03_Classement c ON C.id_equipe = Q.id_equipe
+INNER JOIN P03_Classement C ON C.id_equipe = Q.id_equipe
 GROUP BY Q.id_equipe, Q.nom_equipe
-ORDER BY place_moyenne Q.nom_equipe;
+ORDER BY place_moyenne, Q.nom_equipe;
 
 
 -- QUESTION 8
 
 -- 8-A HAVING avec COUNT : affiche les 12 équipes qui ont plus de 100 joueuses recensées dans la base, utile pour repérer les nations les mieux documentées ; HAVING filtre après le regroupement, car la condition porte sur un résultat de COUNT (WHERE ne peut pas le faire).
 
-SELECT Q.nom_equipe, COUNT() AS nb_joueuses
+SELECT Q.nom_equipe, COUNT(*) AS nb_joueuses
 FROM P03_Equipe Q
   INNER JOIN P03_Joueuse J ON J.id_equipe = Q.id_equipe
 GROUP BY Q.id_equipe, Q.nom_equipe
-HAVING COUNT() > 100
+HAVING COUNT(*) > 100
 ORDER BY nb_joueuses DESC, Q.nom_equipe;
 
 -- 8-B HAVING avec AVG : affiche les équipes qui marquent en moyenne plus de 5 essais par match (la Nouvelle-Zélande avec 7,0 et l'Angleterre avec 5,7).
