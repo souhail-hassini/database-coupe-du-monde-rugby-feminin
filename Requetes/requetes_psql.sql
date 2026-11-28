@@ -73,21 +73,27 @@ LEFT JOIN P03_Match m
 ON m.id_stade = s.id_stade
 GROUP BY s.id_stade,s.nom_stade;
 
--- 2-C Requete produit cartesien, Objectif : afficher les joueuses et leur équipe.
+-- 2-C-1 Produit cartésien (virgule) restreint par WHERE : même résultat que 2-A-1 (10 finales) ; sans la restriction, on obtiendrait toutes les combinaisons édition x match x stade.
 
-SELECT P03_Joueuse.nom_joueuse,
-       P03_Joueuse.prenom_joueuse,
-       P03_Equipe.nom_equipe
-FROM P03_Joueuse, P03_Equipe
-WHERE P03_Joueuse.id_equipe = P03_Equipe.id_equipe;
+SELECT E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
+FROM P03_Edition E, P03_Match M, P03_Stade S
+WHERE E.id_edition = M.id_edition
+  AND M.id_stade = S.id_stade
+  AND M.phase_match = 'finale'
+ORDER BY E.annee_edition;
 
--- 2.c Produit cartésien, Objectif : afficher chaque match avec le stade dans lequel il se déroule.
+-- 2-C-2 Produit cartésien (virgule) restreint par WHERE : même résultat que 2-A-2 (30 titulaires de la finale 2022) ; sans la restriction, on obtiendrait toutes les combinaisons des 5 tables.
 
-SELECT P03_Match.id_match,
-       P03_Match.date_match,
-       P03_Stade.nom_stade
-FROM P03_Match, P03_Stade
-WHERE P03_Match.id_stade = P03_Stade.id_stade;
+SELECT J.nom_joueuse, J.prenom_joueuse, J.poste, Q.nom_equipe
+FROM P03_Edition E, P03_Match M, P03_Feuille_Match F, P03_Joueuse J, P03_Equipe Q
+WHERE E.id_edition = M.id_edition
+  AND M.id_match = F.id_match
+  AND F.id_joueuse = J.id_joueuse
+  AND J.id_equipe = Q.id_equipe
+  AND E.annee_edition = 2022
+  AND M.phase_match = 'finale'
+  AND F.titulaire = 1
+ORDER BY Q.nom_equipe, J.nom_joueuse;
 
 -- QUESTION 3
 
@@ -140,7 +146,8 @@ SELECT M.id_match, M.date_match, M.phase_match
                       WHERE E.annee_edition = 2022)
 ORDER BY M.date_match;
 
--- 4-B Sous-requete Where avec IN, Objectif : afficher les joueuses appartenant à une équipe ayant terminé première de sa poule lors d'au moins une édition de la compétition.
+-- 4-B Sous-requête avec IN : affiche les 1 157 joueuses dont l'équipe a terminé première de sa poule au moins une fois.
+-- Utile pour repérer les nations qui dominent leur poule ; IN est nécessaire car la sous-requête renvoie plusieurs équipes (et non une seule valeur comme avec =).
 
 SELECT nom_joueuse, prenom_joueuse
 FROM P03_Joueuse
@@ -158,7 +165,8 @@ FROM (
 )t
 WHERE t.cap_moy > 4000;
 
--- 4-G Sous-requete avec ALL, Objectif : afficher les équipes ayant obtenu davantage de points que toutes les autres équipes de leur poule, pour une même édition.
+-- 4-G Sous-requête avec ALL : affiche les 34 équipes qui ont strictement plus de points de poule que toutes les autres équipes de leur poule (même édition).
+-- Utile pour identifier les vainqueurs de poule sans ambiguïté ; en cas d'égalité en tête, aucune équipe n'est renvoyée pour cette poule.
 
 SELECT c1.id_equipe, c1.id_edition, c1.pts_poule
 FROM P03_Classement c1
@@ -201,18 +209,20 @@ ORDER BY J.nom_joueuse, J.prenom_joueuse;
 -- Sur cette petite base les temps sont quasi identiques (environ 0,7 ms chacune sous PostgreSQL) ; l'écart se creuserait avec de gros volumes.
 -- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase) ; la sous-requête ne le permet pas.
 
--- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533), utile pour décrire l'ensemble des infrastructures de la compétition.
+-- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533).
+-- Utile pour décrire l'ensemble des infrastructures de la compétition.
 
-SELECT COUNT() AS nb_stades,
+SELECT COUNT(*) AS nb_stades,
        MIN(capacite_stade) AS capacite_min,
        MAX(capacite_stade) AS capacite_max,
        ROUND(AVG(capacite_stade)) AS capacite_moyenne,
        SUM(capacite_stade) AS capacite_totale
 FROM P03_Stade;
 
--- 6-B COUNT() et COUNT(colonne) : compare le nombre de joueuses (2 420) et le nombre de dates de naissance renseignées (2 053), utile pour mesurer les données manquantes (367 dates inconnues) ; COUNT(colonne) ignore les valeurs NULL, contrairement à COUNT().
+-- 6-B COUNT() et COUNT(colonne) : compare le nombre de joueuses (2 420) et le nombre de dates de naissance renseignées (2 053).
+-- Utile pour mesurer les données manquantes (367 dates inconnues) ; COUNT(colonne) ignore les valeurs NULL, contrairement à COUNT().
 
-SELECT COUNT() AS nb_joueuses,
+SELECT COUNT(*) AS nb_joueuses,
        COUNT(date_naissance) AS nb_dates_connues,
        COUNT(*) - COUNT(date_naissance) AS nb_dates_inconnues
 FROM P03_Joueuse;
@@ -236,7 +246,8 @@ GROUP BY Q.id_equipe, Q.nom_equipe
 HAVING AVG(S.essais) > 5
 ORDER BY essais_par_match DESC, Q.nom_equipe;
 
--- 10-A PARTITION BY et ORDER BY avec ROW_NUMBER et RANK : numérote les équipes de chaque édition selon leur classement général, utile pour obtenir le rang de chaque nation par édition ; ROW_NUMBER départage les ex æquo arbitrairement (3 et 4 pour la Nouvelle-Zélande et la France en 1991) alors que RANK leur donne le même rang (3 et 3).
+ -- 10-A PARTITION BY et ORDER BY avec ROW_NUMBER et RANK : numérote les équipes de chaque édition selon leur classement général.
+-- Utile pour obtenir le rang de chaque nation par édition ; ROW_NUMBER départage les ex æquo arbitrairement (3 et 4 pour la Nouvelle-Zélande et la France en 1991) alors que RANK leur donne le même rang (3 et 3).
 
 SELECT E.annee_edition, Q.nom_equipe, C.pos_generale,
        ROW_NUMBER() OVER (PARTITION BY C.id_edition ORDER BY C.pos_generale) AS numero,

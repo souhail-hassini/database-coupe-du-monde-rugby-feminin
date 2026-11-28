@@ -272,7 +272,7 @@ ORDER BY J.nom_joueuse, J.prenom_joueuse;
 -- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533).
 -- Utile pour décrire l'ensemble des infrastructures de la compétition.
 
-SELECT COUNT() AS nb_stades,
+SELECT COUNT(*) AS nb_stades,
        MIN(capacite_stade) AS capacite_min,
        MAX(capacite_stade) AS capacite_max,
        ROUND(AVG(capacite_stade)) AS capacite_moyenne,
@@ -282,7 +282,7 @@ FROM P03_Stade;
 -- 6-B COUNT() et COUNT(colonne) : compare le nombre de joueuses (2 420) et le nombre de dates de naissance renseignées (2 053).
 -- Utile pour mesurer les données manquantes (367 dates inconnues) ; COUNT(colonne) ignore les valeurs NULL, contrairement à COUNT().
 
-SELECT COUNT() AS nb_joueuses,
+SELECT COUNT(*) AS nb_joueuses,
        COUNT(date_naissance) AS nb_dates_connues,
        COUNT(*) - COUNT(date_naissance) AS nb_dates_inconnues
 FROM P03_Joueuse;
