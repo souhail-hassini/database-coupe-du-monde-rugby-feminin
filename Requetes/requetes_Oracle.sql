@@ -257,8 +257,7 @@ ORDER BY J.nom_joueuse, J.prenom_joueuse;
 -- Sur cette petite base les temps sont quasi identiques sous Oracle (à compléter avec vos mesures) ; l'écart se creuserait avec de gros volumes.
 -- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase) ; la sous-requête ne le permet pas.
 
-
--- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533), utile pour décrire l'ensemble des infrastructures de la compétition.
+--QUESTION 6
 
 -- 6-A COUNT, MIN, MAX, AVG, SUM : calcule le nombre de stades (40), leurs capacités minimale (300), maximale (82 000), moyenne (15 863) et totale (634 533).
 -- Utile pour décrire l'ensemble des infrastructures de la compétition.
@@ -278,9 +277,10 @@ SELECT COUNT(*) AS nb_joueuses,
        COUNT(*) - COUNT(date_naissance) AS nb_dates_inconnues
 FROM P03_Joueuse;
 
--- 7-1 Agrégation (COUNT) avec GROUP BY
--- Objectif : connaître la répartition des joueuses selon leur poste,
--- pour repérer les postes les plus et les moins représentés dans la compétition.
+--QUESTION 7
+
+-- 7-1 GROUP BY avec COUNT : compte les joueuses par poste.
+-- Utile pour repérer les postes les plus et les moins représentés (troisième ligne : 449, arrière : 155).
 
 SELECT poste, COUNT(*) AS nb_joueuses
 FROM P03_Joueuse
@@ -288,17 +288,15 @@ GROUP BY poste
 ORDER BY nb_joueuses DESC;
 
 
--- 7-2 Plusieurs agrégats (SUM, AVG, MAX) avec GROUP BY
--- Objectif : comparer les équipes sur l'ensemble des éditions
--- (moyenne des résultat obtenue sur les différentes édition).
+-- 7-2 GROUP BY avec COUNT, MIN, MAX et AVG : affiche pour chaque équipe son nombre d'éditions jouées, sa meilleure et sa pire place et sa place moyenne.
+-- Utile pour comparer les nations sur l'ensemble de la compétition (l'Angleterre a la meilleure moyenne : 1,8 sur 10 éditions).
 
-SELECT e.nom_equipe, AVG(c.pos_generale) AS moyenne_generale
-FROM P03_Equipe e
-JOIN P03_Classement c ON c.id_equipe = e.id_equipe
-GROUP BY e.id_equipe, e.nom_equipe
-ORDER BY moyenne_generale ASC;
-
-
+SELECT Q.nom_equipe, COUNT(*) AS nb_editions, MIN(C.pos_generale) AS meilleure_place,
+       MAX(C.pos_generale) AS pire_place, ROUND(AVG(c.pos_generale, 1)) AS place_moyenne 
+FROM P03_Equipe Q
+  INNER JOIN P03_Classement C ON C.id_equipe = Q.id_equipe
+GROUP BY Q.id_equipe, Q.nom_equipe
+ORDER BY place_moyenne, Q.nom_equipe;
 
 
 -- 9 Auto-jointure sur P03_Joueuse
