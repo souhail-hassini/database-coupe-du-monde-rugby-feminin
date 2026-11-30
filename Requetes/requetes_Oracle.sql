@@ -104,7 +104,9 @@ WHERE E.id_edition = M.id_edition
   AND F.titulaire = 1
 ORDER BY Q.nom_equipe, J.nom_joueuse;
 
-QUESTION 3 
+-- 2-D Comparaison des temps d'exécution sous Oracle (SET TIMING ON, médiane de 7 exécutions de chaque requête) :
+
+-- QUESTION 3 
 
 -- 3-A UNION : liste les pays qui ont organisé ou remporté une édition, sans doublon, pour mesurer le poids des nations dans la compétition.
 
@@ -145,11 +147,11 @@ ORDER BY nom_equipe;
 
 -- QUESTION 4
 
--- 4-a La sous-requête renvoie une seule valeur : l'id de l'édition 2022.
--- La requête principale garde les matchs dont l'id_edition est égal à cette valeur.
+-- 4-A La sous-requête avec = : affiche les 26 matchs de l'édition 2022.
+-- Utile pour consulter le calendrier d'une édition sans connaître son identifiant (la sous-requête renvoie une seule valeur, l'id de l'édition).
 
 SELECT M.id_match, M.date_match, M.phase_match
-FROM Match M
+FROM P03_Match M
 WHERE M.id_edition = (SELECT E.id_edition
                       FROM Edition E
                       WHERE E.annee_edition = 2022)
@@ -165,14 +167,16 @@ WHERE id_equipe IN (
     FROM P03_Classement
     WHERE pos_poule = 1
 );
---4-c requet avec un select dans la claus from qui mon le nombre et la capacité moyenne des stades d'une ville 
-SELECT t.ville_stade , t.nb_stade , t.cap_moy
-FROM (
-  SELECT ville_stade , COUNT(*) as nb_stade, AVG(capacite_stade) as cap_moy
-  FROM P03_Stade 
-  GROUP BY ville_stade
-)t
-WHERE t.cap_moy > 4000;
+
+-- 4-C Sous-requête dans la clause FROM : affiche les 22 villes dont la capacité moyenne des stades dépasse 4 000 places, avec leur nombre de stades.
+-- Utile pour repérer les villes capables d'accueillir de grands matchs.
+
+SELECT T.ville_stade , T.nb_stade , T.cap_moy
+FROM ( SELECT ville_stade , COUNT(*) AS nb_stade, ROUND(AVG(capacite_stade)) AS cap_moy
+    FROM P03_Stade 
+    GROUP BY ville_stade) T
+WHERE T.cap_moy > 4000
+ORDER BY T.cap_moy DESC, T.ville_stade; 
 
 -- 4-D Sous-requête imbriquée dans une autre sous-requête : affiche les 156 joueuses de l'équipe championne de l'édition 2022 (Nouvelle-Zélande).
 -- Utile pour connaître l'effectif du vainqueur sans en connaître l'identifiant ; la sous-requête la plus interne trouve l'édition, la suivante trouve l'équipe classée 1re.
