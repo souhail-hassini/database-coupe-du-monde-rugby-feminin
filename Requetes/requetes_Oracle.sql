@@ -298,6 +298,29 @@ FROM P03_Equipe Q
 GROUP BY Q.id_equipe, Q.nom_equipe
 ORDER BY place_moyenne, Q.nom_equipe;
 
+-- QUESTION 8
+
+-- 8-A HAVING avec COUNT : affiche les 12 équipes qui ont plus de 100 joueuses recensées dans la base.
+-- Utile pour repérer les nations les mieux documentées ; HAVING filtre après le regroupement, car la condition porte sur un résultat de COUNT (WHERE ne peut pas le faire).
+
+SELECT Q.nom_equipe, COUNT(*) AS nb_joueuses
+FROM P03_Equipe Q
+  INNER JOIN P03_Joueuse J ON J.id_equipe = Q.id_equipe
+GROUP BY Q.id_equipe, Q.nom_equipe
+HAVING COUNT(*) > 100
+ORDER BY nb_joueuses DESC, Q.nom_equipe;
+
+-- 8-B HAVING avec AVG : affiche les équipes qui marquent en moyenne plus de 5 essais par match (la Nouvelle-Zélande avec 7,0 et l'Angleterre avec 5,7).
+-- Utile pour identifier les équipes les plus offensives de la compétition.
+
+SELECT Q.nom_equipe, COUNT(*) AS nb_matchs, ROUND(AVG(S.essais), 1) AS essais_par_match
+FROM P03_Score S
+  INNER JOIN P03_Equipe Q ON Q.id_equipe = S.id_equipe
+GROUP BY Q.id_equipe, Q.nom_equipe
+HAVING AVG(S.essais) > 5
+ORDER BY essais_par_match DESC, Q.nom_equipe;
+
+-- QUESTION 9
 
 -- 9 Auto-jointure sur P03_Joueuse
 -- Objectif : associer sur une même ligne deux joueuses différentes de la même équipe et jouant au même poste 
