@@ -1,3 +1,5 @@
+-- QUESTION 1
+
 -- 1 REGEXP : affiche les 19 joueuses dont le prénom est réduit à des initiales (ex. « E. »), données incomplètes à compléter car les sources n'indiquent que l'initiale.
 
 SELECT nom_joueuse, prenom_joueuse, id_equipe
@@ -7,53 +9,47 @@ ORDER BY id_equipe, nom_joueuse;
 
 -- QUESTION 2
 
--- 2-A-1 (syntaxe a) : les finales avec leur édition et leur stade
-SELECT E.annee_edition, E.pays_hote, M.date_match,
-       S.nom_stade, S.ville_stade
-FROM P03_Edition E, P03_Match M, P03_Stade S
-WHERE E.id_edition = M.id_edition
-  AND M.id_stade = S.id_stade
-  AND M.phase_match = 'finale'
-ORDER BY E.annee_edition;
+-- 2-A-1 (syntaxe a) : les finales avec leur édition et leur stade, pour savoir où chaque finale s'est jouée.
 
-
--- 2-A-1 (syntaxe b) : même requête avec INNER JOIN
-SELECT E.annee_edition, E.pays_hote, M.date_match,
-       S.nom_stade, S.ville_stade
+SELECT E.annee_edition, E.pays_hote, M.date_match,S.nom_stade, S.ville_stade
 FROM P03_Edition E
-INNER JOIN P03_Match M
-    ON E.id_edition = M.id_edition
-INNER JOIN P03_Stade S
-    ON M.id_stade = S.id_stade
+  INNER JOIN P03_Match M ON E.id_edition = M.id_edition
+  INNER JOIN P03_Stade S ON M.id_stade = S.id_stade
 WHERE M.phase_match = 'finale'
 ORDER BY E.annee_edition;
 
 
--- 2-A-2 (syntaxe a) : les joueuses titulaires de la finale 2022 avec leur équipe
+-- 2-A-1 (syntaxe b) : même requête avec NATURAL JOIN, la jointure se fait automatiquement sur les colonnes communes (id_edition, id_stade).
+
+SELECT E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
+FROM P03_Edition E
+  NATURAL JOIN P03_Match M
+  NATURAL JOIN P03_Stade S
+WHERE M.phase_match = 'finale'
+ORDER BY E.annee_edition;
+
+
+-- 2-A-2 (syntaxe a) : affiche les 30 joueuses titulaires de la finale 2022 avec leur équipe, pour connaître la composition des deux finalistes.
+
 SELECT J.nom_joueuse, J.prenom_joueuse, J.poste, Q.nom_equipe
-FROM P03_Edition E, P03_Match M,
-     P03_Feuille_Match F, P03_Joueuse J, P03_Equipe Q
-WHERE E.id_edition = M.id_edition
-  AND M.id_match = F.id_match
-  AND F.id_joueuse = J.id_joueuse
-  AND J.id_equipe = Q.id_equipe
-  AND E.annee_edition = 2022
+FROM P03_Edition E
+  INNER JOIN P03_Match M ON E.id_edition = M.id_edition  
+  INNER JOIN P03_Feuille_Match F ON M.id_match = F.id_match  
+  INNER JOIN P03_Joueuse J ON F.id_joueuse = J.id_joueuse  
+  INNER JOIN P03_Equipe Q ON J.id_equipe = Q.id_equipe
+WHERE E.annee_edition = 2022
   AND M.phase_match = 'finale'
   AND F.titulaire = 1
 ORDER BY Q.nom_equipe, J.nom_joueuse;
 
+-- 2-A-2 (syntaxe b) : même requête avec NATURAL JOIN, la jointure se fait automatiquement sur id_equipe, id_joueuse, id_match et id_edition.
 
--- 2-A-2 (syntaxe b) : même requête avec INNER JOIN
 SELECT J.nom_joueuse, J.prenom_joueuse, J.poste, Q.nom_equipe
-FROM P03_Edition E
-INNER JOIN P03_Match M
-    ON E.id_edition = M.id_edition
-INNER JOIN P03_Feuille_Match F
-    ON M.id_match = F.id_match
-INNER JOIN P03_Joueuse J
-    ON F.id_joueuse = J.id_joueuse
-INNER JOIN P03_Equipe Q
-    ON J.id_equipe = Q.id_equipe
+FROM P03_Joueuse J 
+  NATURAL JOIN P03_Equipe Q    
+  NATURAL JOIN P03_Feuille_Match F    
+  NATURAL JOIN P03_Match M   
+  NATURAL JOIN P03_Edition E    
 WHERE E.annee_edition = 2022
   AND M.phase_match = 'finale'
   AND F.titulaire = 1
@@ -144,6 +140,7 @@ ORDER BY nom_equipe;
 
 -- 4-a La sous-requête renvoie une seule valeur : l'id de l'édition 2022.
 -- La requête principale garde les matchs dont l'id_edition est égal à cette valeur.
+
 SELECT M.id_match, M.date_match, M.phase_match
 FROM Match M
 WHERE M.id_edition = (SELECT E.id_edition
