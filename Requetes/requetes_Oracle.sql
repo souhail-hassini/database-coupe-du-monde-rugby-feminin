@@ -105,6 +105,16 @@ ORDER BY Q.nom_equipe, J.nom_joueuse;
 
 -- 2-D Comparaison des temps d'exécution sous Oracle (SET TIMING ON, médiane de 7 exécutions de chaque requête) :
 
+--   Jointure n°1 (finales, éditions, stades) : INNER JOIN = 0,2 ms ; NATURAL JOIN = 0,2 ms ; LEFT OUTER JOIN = 0,2 ms ; produit cartésien + WHERE = 0,2 ms
+
+--   Jointure n°2 (titulaires de la finale 2022) : INNER JOIN = 0,5 ms ; NATURAL JOIN = 0,5 ms ; produit cartésien + WHERE = 0,4 ms ; LEFT OUTER JOIN (2-B-2) = 0,7 ms
+
+-- Les écritures INNER JOIN, NATURAL JOIN et produit cartésien + WHERE ont des temps équivalents : l'optimiseur traite le produit cartésien restreint par WHERE comme une vraie jointure et n'exécute pas toutes les combinaisons. Choisir entre elles est une question de lisibilité.
+
+-- Les écarts de 0,1 ms entre ces écritures correspondent à la précision de la mesure et relèvent du bruit.
+
+-- 2-B-2 est un peu plus lente (0,7 ms contre 0,4 à 0,5 ms) : la jointure externe doit parcourir toutes les joueuses pour conserver les équipes sans titulaire, alors que les versions internes ne partent que des 30 titulaires de la finale 2022.
+
 -- QUESTION 3 
 
 -- 3-A UNION : liste les pays qui ont organisé ou remporté une édition, sans doublon, pour mesurer le poids des nations dans la compétition.
@@ -250,6 +260,13 @@ WHERE J.id_joueuse IN (SELECT F.id_joueuse
 ORDER BY J.nom_joueuse, J.prenom_joueuse;
 
 -- 5-C Quelle requête est la plus efficace ?
+
+
+-- Réponse : c'est la sous-requête (5-b), même si l'écart n'est pas mesurable sur cette petite base.
+-- Raison : l'optimiseur la transforme en semi-jointure : chaque joueuse n'est retenue qu'une seule fois, sans produire de doublons, et on obtient directement les 245 lignes.
+-- La jointure (5-a) produit d'abord 300 lignes (une par joueuse et par finale jouée), puis doit éliminer les doublons avec DISTINCT, ce qui ajoute une étape de tri ou de hachage.
+-- Mesures : temps identiques sous Oracle (environ 1,1 ms chacune) ; l'écart se creuserait avec de gros volumes.
+-- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase), la sous-requête ne le permet pas.
 
 
 --QUESTION 6
