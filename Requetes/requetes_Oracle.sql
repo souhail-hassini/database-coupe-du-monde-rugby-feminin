@@ -63,15 +63,14 @@ SELECT E.annee_edition, E.pays_hote, M.date_match, S.nom_stade, S.ville_stade
 FROM P03_Edition E 
   LEFT OUTER JOIN P03_Match M ON E.id_edition = M.id_edition AND M.phase_match = 'finale'
   LEFT OUTER JOIN P03_Stade S ON M.id_stade = S.id_stade
-GROUP BY E.annee_edition;
+  ORDER BY E.annee_edition;
 
 -- 2-B-2 LEFT OUTER JOIN (version externe de 2-A-2) : affiche pour chaque équipe son nombre de titulaires dans la finale 2022, y compris les équipes qui n'y étaient pas (0).
 -- Résultat différent de 2-A-2 : 24 lignes au lieu de 30, les deux finalistes (Angleterre et Nouvelle-Zélande) ont 15 titulaires.
 
 SELECT Q.nom_equipe, COUNT(T.id_joueuse) AS nb_titulaires_finale
 FROM P03_Equipe Q
-LEFT JOIN P03_Match m 
-  LEFT OUTER JOIN P03_Joueuse J ON J.id_equipe = Q.id_equipeGROUP BY s.id_stade,s.nom_stade;
+  LEFT OUTER JOIN P03_Joueuse J ON J.id_equipe = Q.id_equipe
   LEFT OUTER JOIN (SELECT F.id_joueuse
   FROM P03_Feuille_Match F
       INNER JOIN P03_Match M ON M.id_match = F.id_match
@@ -153,7 +152,7 @@ ORDER BY nom_equipe;
 SELECT M.id_match, M.date_match, M.phase_match
 FROM P03_Match M
 WHERE M.id_edition = (SELECT E.id_edition
-                      FROM Edition E
+                      FROM P03_Edition E
                       WHERE E.annee_edition = 2022)
 ORDER BY M.date_match;
 
@@ -252,10 +251,6 @@ ORDER BY J.nom_joueuse, J.prenom_joueuse;
 
 -- 5-C Quelle requête est la plus efficace ?
 
--- La sous-requête (5-B) est plus adaptée : l'optimiseur la transforme en semi-jointure, qui s'arrête dès qu'une correspondance est trouvée pour une joueuse et ne produit que 245 lignes.
--- La jointure (5-A) produit d'abord 300 lignes (une par joueuse et par finale jouée), puis doit éliminer les doublons avec DISTINCT, ce qui ajoute une étape de tri ou de hachage.
--- Sur cette petite base les temps sont quasi identiques sous Oracle (à compléter avec vos mesures) ; l'écart se creuserait avec de gros volumes.
--- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase) ; la sous-requête ne le permet pas.
 
 --QUESTION 6
 
@@ -292,7 +287,7 @@ ORDER BY nb_joueuses DESC;
 -- Utile pour comparer les nations sur l'ensemble de la compétition (l'Angleterre a la meilleure moyenne : 1,8 sur 10 éditions).
 
 SELECT Q.nom_equipe, COUNT(*) AS nb_editions, MIN(C.pos_generale) AS meilleure_place,
-       MAX(C.pos_generale) AS pire_place, ROUND(AVG(c.pos_generale, 1)) AS place_moyenne 
+       MAX(C.pos_generale) AS pire_place, ROUND(AVG(C.pos_generale), 1) AS place_moyenne
 FROM P03_Equipe Q
   INNER JOIN P03_Classement C ON C.id_equipe = Q.id_equipe
 GROUP BY Q.id_equipe, Q.nom_equipe
