@@ -102,7 +102,7 @@ WHERE E.id_edition = M.id_edition
 ORDER BY Q.nom_equipe, J.nom_joueuse;
 
 
--- 2D -- 2-D Comparaison des temps d'exécution sous PSQL (\timing on, médiane de 7 exécutions) :
+-- 2-D Comparaison des temps d'exécution sous PSQL (\timing on, médiane de 7 exécutions) :
 
 --   Jointure n°1 (finales, éditions, stades) : INNER JOIN = 4,9 ms ; NATURAL JOIN = 4,5 ms ; LEFT OUTER JOIN = 4,5 ms ; produit cartésien + WHERE = 5,2 ms
 
@@ -264,9 +264,10 @@ ORDER BY J.nom_joueuse, J.prenom_joueuse;
 
 -- 5-C Quelle requête est la plus efficace ?
 
--- La sous-requête (5-b) est plus adaptée : l'optimiseur la transforme en semi-jointure (PostgreSQL : Hash Semi Join), qui s'arrête dès qu'une correspondance est trouvée pour une joueuse et ne produit que 245 lignes.
--- La jointure (5-a) produit d'abord 300 lignes (une par joueuse et par finale jouée), puis doit éliminer les doublons avec DISTINCT, ce qui ajoute une étape de tri ou de hachage.
--- Sur cette petite base les temps sont quasi identiques (environ 0,7 ms chacune sous PostgreSQL) ; l'écart se creuserait avec de gros volumes.
+-- Réponse : c'est la sous-requête (5-b), même si l'écart est faible sur cette petite base.
+-- Raison : l'optimiseur la transforme en semi-jointure (PostgreSQL : Hash Semi Join) : chaque joueuse n'est retenue qu'une seule fois, sans produire de doublons, et on obtient directement les 245 lignes.
+-- La jointure (5-a) produit d'abord 300 lignes (une par joueuse et par finale jouée), puis doit éliminer les doublons avec DISTINCT, ce qui ajoute une étape de tri (Sort puis Unique).
+-- Mesures : temps quasi identiques sous PostgreSQL (environ 7,7 ms pour la jointure et 7,1 ms pour la sous-requête) ; l'écart se creuserait avec de gros volumes.
 -- Contrepartie : la jointure permet d'afficher aussi des colonnes de Feuille_Match ou de Match (date, phase) ; la sous-requête ne le permet pas.
 
 -- QUESTION 6 
@@ -281,8 +282,8 @@ SELECT COUNT(*) AS nb_stades,
        SUM(capacite_stade) AS capacite_totale
 FROM P03_Stade;
 
--- 6-B COUNT() et COUNT(colonne) : compare le nombre de joueuses (2 420) et le nombre de dates de naissance renseignées (2 053).
--- Utile pour mesurer les données manquantes (367 dates inconnues) ; COUNT(colonne) ignore les valeurs NULL, contrairement à COUNT().
+-- 6-B COUNT(*) et COUNT(colonne) : compare le nombre de joueuses (2 420) et le nombre de dates de naissance renseignées (2 053).
+-- Utile pour mesurer les données manquantes (367 dates inconnues) ; COUNT(colonne) ignore les valeurs NULL, contrairement à COUNT(*).
 
 SELECT COUNT(*) AS nb_joueuses,
        COUNT(date_naissance) AS nb_dates_connues,
