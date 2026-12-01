@@ -322,15 +322,17 @@ ORDER BY essais_par_match DESC, Q.nom_equipe;
 
 -- QUESTION 9
 
--- 9 Auto-jointure sur P03_Joueuse
--- Objectif : associer sur une même ligne deux joueuses différentes de la même équipe et jouant au même poste 
+-- 9 Auto-jointure sur P03_Score : associe sur une même ligne les deux équipes d'un même match avec leurs essais.
+-- Utile pour lire chaque rencontre sur une seule ligne (la table Score a une ligne par équipe et par match).
 
-SELECT j1.nom_joueuse AS joueuse_1, j2.nom_joueuse AS joueuse_2, j1.poste, j1.id_equipe
-FROM P03_Joueuse j1
-JOIN P03_Joueuse j2 ON j1.id_equipe = j2.id_equipe
-AND j1.poste = j2.poste
-AND j1.id_joueuse < j2.id_joueuse
-ORDER BY j1.id_equipe, j1.poste;
+SELECT  M.date_match, M.phase_match, Q1.nom_equipe AS equipe_1, S1.essais AS essais_1,
+       S2.essais AS essais_2, Q2.nom_equipe AS equipe_2
+FROM P03_Score S1
+  INNER JOIN P03_Score S2 ON S2.id_match = S1.id_match AND S1.id_equipe < S2.id_equipe
+  INNER JOIN P03_Match M ON M.id_match = S1.id_match
+  INNER JOIN P03_Equipe Q1 ON Q1.id_equipe = S1.id_equipe
+  INNER JOIN P03_Equipe Q2 ON Q2.id_equipe = S2.id_equipe
+ORDER BY M.date_match, M.id_match;
 
 -- Question 10
 
