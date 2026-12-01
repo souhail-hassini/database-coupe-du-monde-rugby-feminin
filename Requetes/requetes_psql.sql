@@ -101,7 +101,18 @@ WHERE E.id_edition = M.id_edition
   AND F.titulaire = 1
 ORDER BY Q.nom_equipe, J.nom_joueuse;
 
+
 -- 2D -- 2-D Comparaison des temps d'exécution sous PSQL (\timing on, médiane de 7 exécutions) :
+
+--   Jointure n°1 (finales, éditions, stades) : INNER JOIN = 4,9 ms ; NATURAL JOIN = 4,5 ms ; LEFT OUTER JOIN = 4,5 ms ; produit cartésien + WHERE = 5,2 ms
+
+--   Jointure n°2 (titulaires de la finale 2022) : INNER JOIN = 7,6 ms ; NATURAL JOIN = 7,6 ms ; produit cartésien + WHERE = 5,8 ms ; LEFT OUTER JOIN (2-B-2) = 9,0 ms
+
+-- Les écritures INNER JOIN, NATURAL JOIN et produit cartésien + WHERE ont des temps équivalents : l'optimiseur de PostgreSQL traite le produit cartésien restreint par WHERE comme une vraie jointure (même plan d'exécution) et n'exécute pas toutes les combinaisons. Choisir entre elles est une question de lisibilité.
+
+-- Les écarts de 1 à 2 ms entre ces écritures relèvent du bruit de mesure, la base étant petite et \timing incluant le temps de communication avec le serveur.
+
+-- 2-B-2 est un peu plus lente (environ 9 ms) : la jointure externe doit parcourir toutes les joueuses pour conserver les équipes sans titulaire, alors que les versions internes ne partent que des 30 titulaires de la finale 2022. L'écart est faible sur une base aussi petite.
 
 
 -- QUESTION 3
