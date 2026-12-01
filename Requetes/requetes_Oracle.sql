@@ -115,6 +115,8 @@ ORDER BY Q.nom_equipe, J.nom_joueuse;
 
 -- 2-B-2 est un peu plus lente (0,7 ms contre 0,4 à 0,5 ms) : la jointure externe doit parcourir toutes les joueuses pour conserver les équipes sans titulaire, alors que les versions internes ne partent que des 30 titulaires de la finale 2022.
 
+-- EXPLAIN PLAN donne le même plan d'exécution pour ces trois écritures : l'optimiseur réécrit le produit cartésien en jointure, d'où des temps équivalents.
+
 -- QUESTION 3 
 
 -- 3-A UNION : liste les pays qui ont organisé ou remporté une édition, sans doublon, pour mesurer le poids des nations dans la compétition.
@@ -139,7 +141,7 @@ JOIN P03_Classement c ON c.id_equipe = q.id_equipe
 WHERE c.pos_generale = 1
 ORDER BY pays;
 
--- 3-C MINUS : liste les équipes de l'édition 2025 absentes de 1991, pour identifier les nouvelles nations arrivées dans la compétition.
+-- 3-C MINUS : liste les équipes de l'édition 2025 absentes de l'édition 1991, pour repérer celles qui n'ont pas participé à la toute première édition.
 
 SELECT q.nom_equipe
 FROM P03_Equipe q
