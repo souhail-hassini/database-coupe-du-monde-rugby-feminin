@@ -281,8 +281,8 @@ SELECT COUNT(*) AS nb_stades,
        SUM(capacite_stade) AS capacite_totale
 FROM P03_Stade;
 
--- 6-B COUNT() et COUNT(colonne) : compare le nombre de joueuses (2 420) et le nombre de dates de naissance renseignées (2 053).
--- Utile pour mesurer les données manquantes (367 dates inconnues) ; COUNT(colonne) ignore les valeurs NULL, contrairement à COUNT().
+-- 6-B COUNT(*) et COUNT(colonne) : compare le nombre de joueuses (2 420) et le nombre de dates de naissance renseignées (2 053).
+-- Utile pour mesurer les données manquantes (367 dates inconnues) ; COUNT(colonne) ignore les valeurs NULL, contrairement à COUNT(*).
 
 SELECT COUNT(*) AS nb_joueuses,
        COUNT(date_naissance) AS nb_dates_connues,

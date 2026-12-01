@@ -373,7 +373,6 @@ FROM P03_Match M
 WHERE E.annee_edition = 2022
 ORDER BY M.date_match, M.id_match;
 
-
 -- 10-C LAG avec PARTITION BY : affiche pour chaque équipe son classement général et celui de l'édition précédente, avec la progression (positive si elle a gagné des places).
 -- Utile pour suivre l'évolution de chaque nation d'une édition à l'autre ; la première participation n'a pas d'édition précédente (NULL).
 
@@ -384,9 +383,6 @@ FROM P03_Classement C
   INNER JOIN P03_Edition E ON E.id_edition = C.id_edition
   INNER JOIN P03_Equipe Q ON Q.id_equipe = C.id_equipe
 ORDER BY Q.nom_equipe, E.annee_edition;
-
-
-
 
 
 
