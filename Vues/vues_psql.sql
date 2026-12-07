@@ -7,3 +7,23 @@ SELECT s.id_match, s.id_equipe, s.essais, s.transformations, s.penalites, s.drop
 FROM P03_Score s
 JOIN P03_Match   m ON m.id_match   = s.id_match
 JOIN P03_Edition e ON e.id_edition = m.id_edition;
+
+
+-- P03_V_Score_Total : donne, pour chaque équipe et chaque match, le détail de ses points et son score total.
+-- Utile car le score n'est pas stocké : il est calculé à chaque lecture (essai = 4 points en 1991, 5 ensuite ; transformation = 2 ; pénalité = 3 ; drop = 3), donc toujours cohérent avec les données saisies.
+
+CREATE VIEW P03_V_Resultat_Match AS
+SELECT M.id_match, E.annee_edition, M.date_match, M.phase_match,
+       S.nom_stade, S.ville_stade,
+       Q1.nom_equipe AS equipe_1, V1.score AS points_equipe_1,
+       Q2.nom_equipe AS equipe_2, V2.score AS points_equipe_2,
+       CASE WHEN V1.score > V2.score THEN Q1.nom_equipe
+            WHEN V1.score < V2.score THEN Q2.nom_equipe
+            ELSE NULL END AS vainqueur
+FROM P03_V_Score_Total V1
+  INNER JOIN P03_V_Score_Total V2 ON V2.id_match = V1.id_match AND V1.id_equipe < V2.id_equipe
+  INNER JOIN P03_Match M ON M.id_match = V1.id_match
+  INNER JOIN P03_Edition E ON E.id_edition = M.id_edition
+  INNER JOIN P03_Stade S ON S.id_stade = M.id_stade
+  INNER JOIN P03_Equipe Q1 ON Q1.id_equipe = V1.id_equipe
+  INNER JOIN P03_Equipe Q2 ON Q2.id_equipe = V2.id_equipe;
