@@ -47,3 +47,4 @@ SELECT ed.annee_edition,
 FROM P03_Classement c
 JOIN P03_Edition ed ON ed.id_edition = c.id_edition
 JOIN P03_Equipe  eq ON eq.id_equipe  = c.id_equipe;
+
