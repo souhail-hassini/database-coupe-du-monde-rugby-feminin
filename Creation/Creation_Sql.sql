@@ -3,7 +3,7 @@ SET NAMES 'utf8';
 
 -- Suppression des anciennes tables 
 
-DROP VIEW  IF EXISTS V_Score_Total;
+DROP VIEW  IF EXISTS P03_V_Score_totale;
 DROP TABLE IF EXISTS P03_Feuille_Match CASCADE ;
 DROP TABLE IF EXISTS P03_Score CASCADE;
 DROP TABLE IF EXISTS P03_Classement CASCADE;
@@ -111,7 +111,7 @@ CREATE TABLE P03_Score(
 
 -- Score total (dérivé, donc calculé et non stocké) ; l'essai valait 4 points en 1991
 
-CREATE VIEW V_Score_Total AS
+CREATE VIEW P03_V_Score_totale AS
 SELECT s.id_match, s.id_equipe, s.essais, s.transformations, s.penalites, s.drops,
        CASE WHEN e.annee_edition < 1992 THEN 4 ELSE 5 END * s.essais
        + 2 * s.transformations + 3 * s.penalites + 3 * s.drops AS score
