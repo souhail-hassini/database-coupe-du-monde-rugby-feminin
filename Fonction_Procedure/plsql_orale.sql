@@ -1,4 +1,36 @@
+-- 1-procédure d'édition de données
+-- P03_Ajouter_Joueuse : ajoute une joueuse dans une équipe à partir de son nom, de son prénom, de sa date de naissance, de son poste et du nom de son équipe.
+-- Utile pour compléter l'effectif sans connaître l'identifiant de l'équipe : la procédure le retrouve à partir du nom.
+-- Exceptions : équipe inconnue (erreur levée avec RAISE_APPLICATION_ERROR) ou poste invalide (contrainte CHECK), attrapées par WHEN OTHERS.
 
+CREATE OR REPLACE PROCEDURE P03_Ajouter_Joueuse(p_nom VARCHAR2, p_prenom VARCHAR2, p_date_naissance DATE, p_poste VARCHAR2, p_nom_equipe VARCHAR2) AS
+    v_nb NUMBER;
+    v_id_equipe NUMBER;
+BEGIN
+    SELECT COUNT(*) INTO v_nb
+    FROM P03_Equipe
+    WHERE nom_equipe = p_nom_equipe;
+
+    IF v_nb = 0 THEN
+        RAISE_APPLICATION_ERROR(-20001, 'Équipe inconnue : ' || p_nom_equipe);
+    END IF;
+
+    SELECT id_equipe INTO v_id_equipe
+    FROM P03_Equipe
+    WHERE nom_equipe = p_nom_equipe;
+
+    INSERT INTO P03_Joueuse (nom_joueuse, prenom_joueuse, date_naissance, poste, id_equipe)
+    VALUES (p_nom, p_prenom, p_date_naissance, p_poste, v_id_equipe);
+
+    DBMS_OUTPUT.PUT_LINE('Joueuse ' || p_prenom || ' ' || p_nom || ' ajoutée à l''équipe ' || p_nom_equipe);
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Erreur : ' || SQLERRM);
+END;
+/
+
+-- Test : SET SERVEROUTPUT ON
+--        EXEC P03_Ajouter_Joueuse('Dupont', 'Marie', DATE '2000-05-12', 'ailier', 'France');
 
 -- 4 Procedure avec curseur paramétrique 
 
