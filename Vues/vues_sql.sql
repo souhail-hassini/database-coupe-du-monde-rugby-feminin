@@ -12,6 +12,7 @@ FROM P03_Score s
 JOIN P03_Match   m ON m.id_match   = s.id_match
 JOIN P03_Edition e ON e.id_edition = m.id_edition;
 
+
 -- P03_V_Score_Total : donne, pour chaque équipe et chaque match, le détail de ses points et son score total.
 -- Utile car le score n'est pas stocké : il est calculé à chaque lecture (essai = 4 points en 1991, 5 ensuite ; transformation = 2 ; pénalité = 3 ; drop = 3), donc toujours cohérent avec les données saisies.
 
@@ -30,3 +31,21 @@ FROM P03_V_Score_Total V1
   INNER JOIN P03_Stade S ON S.id_stade = M.id_stade
   INNER JOIN P03_Equipe Q1 ON Q1.id_equipe = V1.id_equipe
   INNER JOIN P03_Equipe Q2 ON Q2.id_equipe = V2.id_equipe;
+
+
+-- Vue V_Classement_Edition fait pour chaque édition de la Coupe du monde le classement de chaque équipe
+-- poule, points, position en poule, position générale avec le nom de l'équipe
+-- l'année de l'édition et le pays hôte.
+
+CREATE OR REPLACE VIEW V_Classement_Edition AS
+SELECT ed.annee_edition,
+       ed.pays_hote,
+       c.lettre_poule,
+       eq.nom_equipe,
+       c.pts_poule,
+       c.pos_poule,
+       c.pos_generale
+FROM P03_Classement c
+JOIN P03_Edition ed ON ed.id_edition = c.id_edition
+JOIN P03_Equipe  eq ON eq.id_equipe  = c.id_equipe;
+
