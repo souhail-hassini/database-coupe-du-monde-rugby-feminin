@@ -89,3 +89,4 @@ EXCEPTION
 END;
 $$ LANGUAGE plpgsql;
 
+-- Test : CALL P03_Afficher_Titulaires_Finale(2022);

@@ -30,7 +30,7 @@ END;
 /
 
 -- Test : SET SERVEROUTPUT ON
---        EXEC P03_Ajouter_Joueuse('Dupont', 'Marie', DATE '2000-05-12', 'ailier', 'France');
+-- EXEC P03_Ajouter_Joueuse('Dupont', 'Marie', DATE '2000-05-12', 'ailier', 'France');
 
 -- 4 Procedure avec curseur paramétrique 
 
@@ -92,4 +92,6 @@ EXCEPTION
         DBMS_OUTPUT.PUT_LINE('Erreur ' || SQLCODE || ' : ' || SQLERRM);
 END;
 /
+
+-- Test : SET SERVEROUTPUT ON puis EXECUTE P03_Afficher_Titulaires_Finale(2022);
 
