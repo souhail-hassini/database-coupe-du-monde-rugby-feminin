@@ -1,56 +1,28 @@
--- P03_Afficher_Titulaires_Finale : affiche, pour une édition donnée, les titulaires de chacune des deux équipes de la finale.
--- Utile pour consulter la composition des finalistes en donnant seulement l'année ; le curseur paramétrique c_titulaires est ouvert une fois par équipe, avec le match et l'équipe en paramètres.
--- Exceptions : édition sans finale (erreur levée avec RAISE EXCEPTION) ou toute autre erreur, attrapées par WHEN OTHERS.
+-- 1-procédure
+-- P03_Ajouter_Joueuse : ajoute une joueuse dans une équipe à partir de son nom, de son prénom, de sa date de naissance, de son poste et du nom de son équipe.
+-- Utile pour compléter l'effectif sans connaître l'identifiant de l'équipe : la procédure le retrouve à partir du nom.
+-- Exceptions : équipe inconnue (NO_DATA_FOUND), poste invalide (CHECK_VIOLATION), toute autre erreur (OTHERS).
 
-CREATE OR REPLACE PROCEDURE P03_Afficher_Titulaires_Finale(p_annee INTEGER) AS $$
+CREATE OR REPLACE PROCEDURE P03_Ajouter_Joueuse(p_nom VARCHAR, p_prenom VARCHAR, p_date_naissance DATE, p_poste VARCHAR, p_nom_equipe VARCHAR) AS $$
 DECLARE
-    v_nb INTEGER;
-    v_id_match INTEGER;
-    v_equipe RECORD;
-    v_joueuse RECORD;
-    c_titulaires CURSOR (p_match INTEGER, p_equipe INTEGER) IS
-        SELECT J.nom_joueuse, J.prenom_joueuse, J.poste
-        FROM P03_Feuille_Match F
-          INNER JOIN P03_Joueuse J ON J.id_joueuse = F.id_joueuse
-        WHERE F.id_match = p_match
-          AND J.id_equipe = p_equipe
-          AND F.titulaire = 1
-        ORDER BY J.nom_joueuse;
+    v_id_equipe INTEGER;
 BEGIN
-    SELECT COUNT(*) INTO v_nb
-    FROM P03_Match M
-      INNER JOIN P03_Edition E ON E.id_edition = M.id_edition
-    WHERE E.annee_edition = p_annee
-      AND M.phase_match = 'finale';
+    SELECT id_equipe INTO STRICT v_id_equipe
+    FROM P03_Equipe
+    WHERE nom_equipe = p_nom_equipe;
 
-    IF v_nb = 0 THEN
-        RAISE EXCEPTION 'Aucune finale trouvée pour l''édition %', p_annee;
-    END IF;
+    INSERT INTO P03_Joueuse (nom_joueuse, prenom_joueuse, date_naissance, poste, id_equipe)
+    VALUES (p_nom, p_prenom, p_date_naissance, p_poste, v_id_equipe);
 
-    SELECT M.id_match INTO v_id_match
-    FROM P03_Match M
-      INNER JOIN P03_Edition E ON E.id_edition = M.id_edition
-    WHERE E.annee_edition = p_annee
-      AND M.phase_match = 'finale';
-
-    FOR v_equipe IN SELECT DISTINCT Q.id_equipe, Q.nom_equipe
-                    FROM P03_Feuille_Match F
-                      INNER JOIN P03_Joueuse J ON J.id_joueuse = F.id_joueuse
-                      INNER JOIN P03_Equipe Q ON Q.id_equipe = J.id_equipe
-                    WHERE F.id_match = v_id_match
-                    ORDER BY Q.nom_equipe LOOP
-        RAISE NOTICE 'Équipe : %', v_equipe.nom_equipe;
-        OPEN c_titulaires(v_id_match, v_equipe.id_equipe);
-        LOOP
-            FETCH c_titulaires INTO v_joueuse;
-            EXIT WHEN NOT FOUND;
-            RAISE NOTICE '  % % (%)', v_joueuse.nom_joueuse, v_joueuse.prenom_joueuse, v_joueuse.poste;
-        END LOOP;
-        CLOSE c_titulaires;
-    END LOOP;
+    RAISE NOTICE 'Joueuse % % ajoutée à l''équipe %', p_prenom, p_nom, p_nom_equipe;
 EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RAISE NOTICE 'Équipe inconnue : %', p_nom_equipe;
+    WHEN CHECK_VIOLATION THEN
+        RAISE NOTICE 'Poste invalide pour % % : %', p_prenom, p_nom, p_poste;
     WHEN OTHERS THEN
-        RAISE NOTICE 'Erreur : %', SQLERRM;
+        RAISE NOTICE 'Erreur % : %', SQLSTATE, SQLERRM;
 END;
 $$ LANGUAGE plpgsql;
 
+-- Test : CALL P03_Ajouter_Joueuse('Dupont', 'Marie', '2000-05-12', 'ailier', 'France');
