@@ -24,7 +24,7 @@ SELECT M.id_match, E.annee_edition, M.date_match, M.phase_match,
             WHEN V1.score < V2.score THEN Q2.nom_equipe
             ELSE NULL END AS vainqueur
 FROM P03_V_Score_Totale V1
-  INNER JOIN P03_V_Score_Total V2 ON V2.id_match = V1.id_match AND V1.id_equipe < V2.id_equipe
+  INNER JOIN P03_V_Score_Totale V2 ON V2.id_match = V1.id_match AND V1.id_equipe < V2.id_equipe
   INNER JOIN P03_Match M ON M.id_match = V1.id_match
   INNER JOIN P03_Edition E ON E.id_edition = M.id_edition
   INNER JOIN P03_Stade S ON S.id_stade = M.id_stade
