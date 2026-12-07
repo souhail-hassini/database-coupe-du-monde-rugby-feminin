@@ -1,4 +1,8 @@
--- Score total dérivé, donc calculé et non stocké, l'essai valait 4 points en 1991
+
+
+-- vue P03_V_Score_totale
+-- Calcule le score total de chaque équipe par match (non stocké, car dérivé) selon le barème de l'édition (essai à 4 pts en 1991, 5 ensuite).
+-- Évite de refaire le calcul et les jointures, et sert de base aux fonctions et triggers (vainqueur, parcours, statistiques).
 
 CREATE VIEW P03_V_Score_totale AS
 SELECT s.id_match, s.id_equipe, s.essais, s.transformations, s.penalites, s.drops,
@@ -9,8 +13,8 @@ JOIN P03_Match   m ON m.id_match   = s.id_match
 JOIN P03_Edition e ON e.id_edition = m.id_edition;
 
 
--- P03_V_Score_Total : donne, pour chaque équipe et chaque match, le détail de ses points et son score total.
--- Utile car le score n'est pas stocké : il est calculé à chaque lecture (essai = 4 points en 1991, 5 ensuite ; transformation = 2 ; pénalité = 3 ; drop = 3), donc toujours cohérent avec les données saisies.
+-- P03_V_Resultat_Match : donne, pour chaque match, l'édition, la date, la phase, le stade, les deux équipes avec leurs points et le vainqueur.
+-- Utile pour lire un résultat sur une seule ligne, sans refaire les six jointures et sans connaître le calcul des points ; le vainqueur est calculé, et vaut NULL en cas d'égalité.
 
 CREATE VIEW P03_V_Resultat_Match AS
 SELECT M.id_match, E.annee_edition, M.date_match, M.phase_match,
