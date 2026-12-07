@@ -1,3 +1,7 @@
+
+
+-- 4 Procedure avec curseur paramétrique 
+
 -- P03_Afficher_Titulaires_Finale : affiche, pour une édition donnée, les titulaires de chacune des deux équipes de la finale.
 -- Utile pour consulter la composition des finalistes en donnant seulement l'année ; le curseur paramétrique c_titulaires est ouvert une fois par équipe, avec le match et l'équipe en paramètres.
 -- Exceptions : édition sans finale (exception alerteFinale) ou toute autre erreur, attrapées par WHEN OTHERS.
