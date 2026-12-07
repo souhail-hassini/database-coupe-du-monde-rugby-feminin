@@ -11,3 +11,20 @@ SELECT s.id_match, s.id_equipe, s.essais, s.transformations, s.penalites, s.drop
 FROM P03_Score s
 JOIN P03_Match   m ON m.id_match   = s.id_match
 JOIN P03_Edition e ON e.id_edition = m.id_edition;
+
+
+-- Vue V_Classement_Edition fait pour chaque édition de la Coupe du monde le classement de chaque équipe
+-- poule, points, position en poule, position générale avec le nom de l'équipe
+-- l'année de l'édition et le pays hôte.
+
+CREATE OR REPLACE VIEW V_Classement_Edition AS
+SELECT ed.annee_edition,
+       ed.pays_hote,
+       c.lettre_poule,
+       eq.nom_equipe,
+       c.pts_poule,
+       c.pos_poule,
+       c.pos_generale
+FROM P03_Classement c
+JOIN P03_Edition ed ON ed.id_edition = c.id_edition
+JOIN P03_Equipe  eq ON eq.id_equipe  = c.id_equipe;
