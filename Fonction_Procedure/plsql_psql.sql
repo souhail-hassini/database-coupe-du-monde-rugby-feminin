@@ -32,6 +32,69 @@ $$ LANGUAGE plpgsql;
 
 -- Test : CALL P03_Ajouter_Joueuse('Dupont', 'Marie', '2000-05-12', 'ailier', 'France');
 
+-- 2-fonction qui retourne une valeur simple
+-- P03_Points_Equipe_Edition : retourne le total de points marqués par une équipe sur une édition, à partir de son nom et de l'année.
+-- Utile pour obtenir le total d'une équipe sans connaître les identifiants (essai = 5 points, 4 en 1991, transformation = 2, pénalité = 3, drop = 3).
+-- Exceptions : équipe inconnue ou édition inconnue (RAISE EXCEPTION), autres erreurs attrapées par WHEN OTHERS.
+
+CREATE OR REPLACE FUNCTION P03_Points_Equipe_Edition(p_nom_equipe VARCHAR, p_annee INTEGER)
+RETURNS INTEGER
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_nb INTEGER;
+    v_id_equipe INTEGER;
+    v_id_edition INTEGER;
+    v_valeur_essai INTEGER;
+    v_points INTEGER;
+BEGIN
+    SELECT COUNT(*) INTO v_nb
+    FROM P03_Equipe
+    WHERE nom_equipe = p_nom_equipe;
+
+    IF v_nb = 0 THEN
+        RAISE EXCEPTION 'Équipe inconnue : %', p_nom_equipe;
+    END IF;
+
+    SELECT COUNT(*) INTO v_nb
+    FROM P03_Edition
+    WHERE annee_edition = p_annee;
+
+    IF v_nb = 0 THEN
+        RAISE EXCEPTION 'Édition inconnue : %', p_annee;
+    END IF;
+
+    SELECT id_equipe INTO v_id_equipe
+    FROM P03_Equipe
+    WHERE nom_equipe = p_nom_equipe;
+
+    SELECT id_edition INTO v_id_edition
+    FROM P03_Edition
+    WHERE annee_edition = p_annee;
+
+    IF p_annee < 1994 THEN
+        v_valeur_essai := 4;
+    ELSE
+        v_valeur_essai := 5;
+    END IF;
+
+    SELECT COALESCE(SUM(S.essais * v_valeur_essai + S.transformations * 2 + S.penalites * 3 + S.drops * 3), 0)
+    INTO v_points
+    FROM P03_Score S
+      INNER JOIN P03_Match M ON M.id_match = S.id_match
+    WHERE S.id_equipe = v_id_equipe
+      AND M.id_edition = v_id_edition;
+
+    RETURN v_points;
+EXCEPTION
+    WHEN raise_exception THEN
+        RAISE;
+    WHEN OTHERS THEN
+        RAISE EXCEPTION 'Erreur dans P03_Points_Equipe_Edition : %', SQLERRM;
+END;
+$$;
+
+-- Test : SELECT P03_Points_Equipe_Edition('France', 2022);
+
 -- 4-procédure avec curseur paramétrique
 -- P03_Afficher_Titulaires_Finale : affiche, pour une édition donnée, les titulaires de chacune des deux équipes de la finale.
 -- Utile pour consulter la composition des finalistes en donnant seulement l'année ; le curseur paramétrique c_titulaires est ouvert une fois par équipe, avec le match et l'équipe en paramètres.
