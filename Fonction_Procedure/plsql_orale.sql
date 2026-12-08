@@ -103,3 +103,49 @@ END;
 
 -- Test : SET SERVEROUTPUT ON puis EXECUTE P03_Afficher_Titulaires_Finale(2022);
 
+
+
+-- Q3 Fonction table : joueuses d'une équipe (Oracle)
+
+CREATE OR REPLACE TYPE t_joueuse_obj AS OBJECT (
+    nom_joueuse    VARCHAR2(100),
+    prenom_joueuse VARCHAR2(100),
+    poste          VARCHAR2(30)
+);
+/
+
+CREATE OR REPLACE TYPE t_joueuse_tab AS TABLE OF t_joueuse_obj;
+/
+
+CREATE OR REPLACE FUNCTION f_joueuses_equipe(p_nom_equipe IN VARCHAR2)
+RETURN t_joueuse_tab PIPELINED
+IS
+    v_id_equipe P03_Equipe.id_equipe%TYPE;
+BEGIN
+    SELECT id_equipe INTO v_id_equipe
+    FROM P03_Equipe
+    WHERE nom_equipe = p_nom_equipe;
+
+    FOR r IN (SELECT nom_joueuse, prenom_joueuse, poste
+              FROM P03_Joueuse
+              WHERE id_equipe = v_id_equipe
+              ORDER BY nom_joueuse)
+    LOOP
+        PIPE ROW (t_joueuse_obj(r.nom_joueuse, r.prenom_joueuse, r.poste));
+    END LOOP;
+
+    RETURN;
+
+EXCEPTION
+    WHEN NO_DATA_NEEDED THEN
+        RETURN;
+    WHEN NO_DATA_FOUND THEN
+        RAISE_APPLICATION_ERROR(-20001, 'Équipe inconnue : ' || p_nom_equipe);
+    WHEN OTHERS THEN
+        RAISE_APPLICATION_ERROR(-20002, 'Erreur dans f_joueuses_equipe : ' || SQLERRM);
+END;
+/
+
+-- Utilisation
+SELECT * FROM TABLE(f_joueuses_equipe('France'));
+
