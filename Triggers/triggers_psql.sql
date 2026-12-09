@@ -1,3 +1,4 @@
+
 -- 1-trigger déclenché pour chaque ligne éditée
 -- P03_Stat_Joueuse : table regroupant des informations calculables, le nombre de matchs joués et de titularisations de chaque joueuse.
 -- Le trigger P03_Trg_Stat_Joueuse (AFTER ... FOR EACH ROW) la met à jour à chaque ligne ajoutée, modifiée ou supprimée dans P03_Feuille_Match.
@@ -49,3 +50,31 @@ CREATE TRIGGER P03_Trg_Stat_Joueuse
     AFTER INSERT OR UPDATE OR DELETE ON P03_Feuille_Match FOR EACH ROW
     EXECUTE PROCEDURE P03_Fn_Stat_Joueuse();
 
+
+
+-- 2-trigger après toutes les modifications (une fois par instruction)
+-- P03_Trig_Journal_Joueuse : après un INSERT, un UPDATE ou un DELETE sur P03_Joueuse, ajoute une seule ligne dans P03_Journal_Joueuse, quel que soit le nombre de lignes modifiées.
+-- Utile pour garder une trace de l'évolution de l'effectif : opération, date et nombre de joueuses après l'opération.
+
+CREATE TABLE P03_Journal_Joueuse (
+    id_journal SERIAL PRIMARY KEY,
+    date_operation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    operation VARCHAR(10) NOT NULL CHECK (operation IN ('INSERT', 'UPDATE', 'DELETE')),
+    nb_joueuses INTEGER NOT NULL
+);
+
+CREATE OR REPLACE FUNCTION P03_Journaliser_Joueuse() RETURNS trigger AS $$
+DECLARE
+    v_nb INTEGER;
+BEGIN
+    SELECT COUNT(*) INTO v_nb FROM P03_Joueuse;
+    INSERT INTO P03_Journal_Joueuse (operation, nb_joueuses) VALUES (TG_OP, v_nb);
+    RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER P03_Trig_Journal_Joueuse
+    AFTER INSERT OR UPDATE OR DELETE ON P03_Joueuse FOR EACH STATEMENT
+    EXECUTE PROCEDURE P03_Journaliser_Joueuse();
+
+-- Test : CALL P03_Ajouter_Joueuse('Dupont', 'Marie', '2000-05-12', 'ailier', 'France');
+-- SELECT * FROM P03_Journal_Joueuse;
