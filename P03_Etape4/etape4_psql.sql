@@ -329,3 +329,38 @@ CREATE TRIGGER P03_Trig_Journal_Joueuse
 
 -- Test : CALL P03_Ajouter_Joueuse('Dupont', 'Marie', '2000-05-12', 'ailier', 'France');
 -- SELECT * FROM P03_Journal_Joueuse;
+
+-- Nettoyage et import de la base de données
+
+-- Suppression complète de la base P03 (PostgreSQL)
+
+-- triggers
+DROP TRIGGER IF EXISTS P03_Trg_Stat_Joueuse ON P03_Feuille_Match;
+DROP TRIGGER IF EXISTS P03_Trig_Journal_Joueuse ON P03_Joueuse;
+
+-- fonctions et procédures
+DROP FUNCTION IF EXISTS P03_Fn_Stat_Joueuse;
+DROP FUNCTION IF EXISTS P03_Journaliser_Joueuse;
+DROP PROCEDURE IF EXISTS P03_Ajouter_Joueuse;
+DROP FUNCTION IF EXISTS P03_Points_Equipe_Edition;
+DROP FUNCTION IF EXISTS P03_Joueuses_Equipe;
+DROP PROCEDURE IF EXISTS P03_Afficher_Titulaires_Finale;
+
+-- vues
+DROP VIEW IF EXISTS P03_V_Resultat_Match;
+DROP VIEW IF EXISTS P03_V_Classement_Edition;
+DROP VIEW IF EXISTS P03_V_Score_Totale;
+
+-- tables des triggers
+DROP TABLE IF EXISTS P03_Stat_Joueuse CASCADE;
+DROP TABLE IF EXISTS P03_Journal_Joueuse CASCADE;
+
+-- tables de base
+DROP TABLE IF EXISTS P03_Feuille_Match CASCADE;
+DROP TABLE IF EXISTS P03_Score CASCADE;
+DROP TABLE IF EXISTS P03_Classement CASCADE;
+DROP TABLE IF EXISTS P03_Match CASCADE;
+DROP TABLE IF EXISTS P03_Joueuse CASCADE;
+DROP TABLE IF EXISTS P03_Edition CASCADE;
+DROP TABLE IF EXISTS P03_Equipe CASCADE;
+DROP TABLE IF EXISTS P03_Stade CASCADE;
