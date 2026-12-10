@@ -1,4 +1,4 @@
--- Les vues
+-- LES VUES
 
 -- vue P03_V_Score_Totale : Calcule le score total de chaque équipe par match (non stocké, car dérivé) selon le barème de l'édition (essai à 4 pts en 1991, 5 ensuite).
 -- Évite de refaire le calcul et les jointures, et sert de base aux fonctions et triggers (vainqueur, parcours, statistiques).
@@ -49,7 +49,7 @@ JOIN P03_Equipe  eq ON eq.id_equipe  = c.id_equipe;
 
 SELECT * FROM P03_V_Classement_Edition;
 
--- Les fonctions et procédures
+-- LES FONCTIONS ET LES PROCEDURES 
  
 -- 1-procédure d'édition de données
 -- P03_Ajouter_Joueuse : ajoute une joueuse dans une équipe à partir de son nom, de son prénom, de sa date de naissance, de son poste et du nom de son équipe.
@@ -208,34 +208,7 @@ $$ LANGUAGE plpgsql;
 -- Test : CALL P03_Afficher_Titulaires_Finale(2022);
 
 
-
---question 3 fonction table : objectif et de renvoyer le nom prénom et poste de toutes les joueuses d'une equipe
-
-CREATE OR REPLACE FUNCTION f_joueuse_table_equipe(p_nom_equipe VARCHAR)
-RETURNS TABLE (nom_joueuse VARCHAR, prenom_joueuse VARCHAR, poste VARCHAR)
-LANGUAGE plpgsql as $$
-DECLARE
-    v_id_equipe INT 
-BEGIN
-    SELECT e.id_equipe INTO v_id_equipe
-    FROM P03_Equipe e
-    WHERE p_nom_equipe = e.nom_equipe;
-
-    RETURN QUERY
-    SELECT j.nom_joueuse , j.prenom_joueuse , j.poste
-    FROM P03_Joueuse j
-    WHERE j.id_equipe = v_id_equipe
-    ORDER BY j.nom_joueuse;
-
-EXCEPTION
-    WHEN NO_DATA_FOUND THEN
-        RAISE EXCEPTION 'Equipe inconue : %', p_nom_equipe;
-    WHEN OTHERS THEN 
-        RAISE EXCEPTION 'Erreure dans f_joueuse_equipe : %'SQLERRM;
-END;
-$$;
-
--- Les Triggers
+-- LES TRIGGERS 
 
 -- 1-trigger déclenché pour chaque ligne éditée
 -- P03_Stat_Joueuse : table regroupant des informations calculables, le nombre de matchs joués et de titularisations de chaque joueuse.
