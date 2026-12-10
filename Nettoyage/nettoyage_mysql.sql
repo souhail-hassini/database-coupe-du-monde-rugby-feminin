@@ -1,23 +1,16 @@
--- Suppression complète de la base P03 (MySQL) : vues et tables de la base courante (les triggers disparaissent avec leur table)
+-- Suppression complète de la base P03 (MySQL)
 
-SET FOREIGN_KEY_CHECKS = 0;
-SET SESSION group_concat_max_len = 1000000;
+-- vues
+DROP VIEW IF EXISTS P03_V_Resultat_Match;
+DROP VIEW IF EXISTS P03_V_Classement_Edition;
+DROP VIEW IF EXISTS P03_V_Score_Totale;
 
-SET @liste = (SELECT GROUP_CONCAT(CONCAT('`', table_name, '`'))
-              FROM information_schema.views
-              WHERE table_schema = DATABASE());
-SET @requete = IF(@liste IS NULL, 'DO 0', CONCAT('DROP VIEW IF EXISTS ', @liste));
-PREPARE stmt FROM @requete;
-EXECUTE stmt;
-DEALLOCATE PREPARE stmt;
-
-SET @liste = (SELECT GROUP_CONCAT(CONCAT('`', table_name, '`'))
-              FROM information_schema.tables
-              WHERE table_schema = DATABASE()
-                AND table_type = 'BASE TABLE');
-SET @requete = IF(@liste IS NULL, 'DO 0', CONCAT('DROP TABLE IF EXISTS ', @liste));
-PREPARE stmt FROM @requete;
-EXECUTE stmt;
-DEALLOCATE PREPARE stmt;
-
-SET FOREIGN_KEY_CHECKS = 1;
+-- tables
+DROP TABLE IF EXISTS P03_Feuille_Match;
+DROP TABLE IF EXISTS P03_Score;
+DROP TABLE IF EXISTS P03_Classement;
+DROP TABLE IF EXISTS P03_Match;
+DROP TABLE IF EXISTS P03_Joueuse;
+DROP TABLE IF EXISTS P03_Edition;
+DROP TABLE IF EXISTS P03_Equipe;
+DROP TABLE IF EXISTS P03_Stade;

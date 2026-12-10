@@ -1,39 +1,32 @@
--- Suppression complète de la base P03 (PostgreSQL) : vues, tables (et leurs triggers), séquences, fonctions et procédures du schéma courant
+-- Suppression complète de la base P03 (PostgreSQL)
 
-DO $$
-DECLARE
-    r RECORD;
-BEGIN
-    FOR r IN SELECT table_name FROM information_schema.views
-             WHERE table_schema = current_schema() LOOP
-        EXECUTE 'DROP VIEW IF EXISTS ' || quote_ident(r.table_name) || ' CASCADE';
-    END LOOP;
+-- triggers
+DROP TRIGGER P03_Trg_Stat_Joueuse ON P03_Feuille_Match;
+DROP TRIGGER P03_Trig_Journal_Joueuse ON P03_Joueuse;
 
-    FOR r IN SELECT matviewname FROM pg_matviews
-             WHERE schemaname = current_schema() LOOP
-        EXECUTE 'DROP MATERIALIZED VIEW IF EXISTS ' || quote_ident(r.matviewname) || ' CASCADE';
-    END LOOP;
+-- fonctions et procédures
+DROP FUNCTION IF EXISTS P03_Fn_Stat_Joueuse;
+DROP FUNCTION IF EXISTS P03_Journaliser_Joueuse;
+DROP PROCEDURE IF EXISTS P03_Ajouter_Joueuse;
+DROP FUNCTION IF EXISTS P03_Points_Equipe_Edition;
+DROP FUNCTION IF EXISTS P03_Joueuses_Equipe;
+DROP PROCEDURE IF EXISTS P03_Afficher_Titulaires_Finale;
 
-    FOR r IN SELECT tablename FROM pg_tables
-             WHERE schemaname = current_schema() LOOP
-        EXECUTE 'DROP TABLE IF EXISTS ' || quote_ident(r.tablename) || ' CASCADE';
-    END LOOP;
+-- vues
+DROP VIEW IF EXISTS P03_V_Resultat_Match;
+DROP VIEW IF EXISTS P03_V_Classement_Edition;
+DROP VIEW IF EXISTS P03_V_Score_Totale;
 
-    FOR r IN SELECT sequencename FROM pg_sequences
-             WHERE schemaname = current_schema() LOOP
-        EXECUTE 'DROP SEQUENCE IF EXISTS ' || quote_ident(r.sequencename) || ' CASCADE';
-    END LOOP;
+-- tables des triggers
+DROP TABLE IF EXISTS P03_Stat_Joueuse CASCADE;
+DROP TABLE IF EXISTS P03_Journal_Joueuse CASCADE;
 
-    FOR r IN SELECT p.oid::regprocedure::text AS signature, p.prokind
-             FROM pg_proc p
-               INNER JOIN pg_namespace n ON n.oid = p.pronamespace
-             WHERE n.nspname = current_schema()
-               AND p.prokind IN ('f', 'p') LOOP
-        IF r.prokind = 'p' THEN
-            EXECUTE 'DROP PROCEDURE IF EXISTS ' || r.signature || ' CASCADE';
-        ELSE
-            EXECUTE 'DROP FUNCTION IF EXISTS ' || r.signature || ' CASCADE';
-        END IF;
-    END LOOP;
-END;
-$$;
+-- tables de base
+DROP TABLE IF EXISTS P03_Feuille_Match CASCADE;
+DROP TABLE IF EXISTS P03_Score CASCADE;
+DROP TABLE IF EXISTS P03_Classement CASCADE;
+DROP TABLE IF EXISTS P03_Match CASCADE;
+DROP TABLE IF EXISTS P03_Joueuse CASCADE;
+DROP TABLE IF EXISTS P03_Edition CASCADE;
+DROP TABLE IF EXISTS P03_Equipe CASCADE;
+DROP TABLE IF EXISTS P03_Stade CASCADE;
