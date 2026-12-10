@@ -169,34 +169,44 @@ END;
 -- Test : SET SERVEROUTPUT ON puis EXECUTE P03_Afficher_Titulaires_Finale(2022);
 
 
-
 -- Q3 Fonction table : joueuses d'une équipe (Oracle)
 
-CREATE OR REPLACE TYPE t_joueuse_obj AS OBJECT (
+CREATE OR REPLACE TYPE P03_T_Joueuse AS OBJECT (
     nom_joueuse    VARCHAR2(100),
     prenom_joueuse VARCHAR2(100),
     poste          VARCHAR2(30)
 );
 /
 
-CREATE OR REPLACE TYPE t_joueuse_tab AS TABLE OF t_joueuse_obj;
+CREATE OR REPLACE TYPE P03_T_Joueuse_Tab AS TABLE OF P03_T_joueuse;
 /
 
-CREATE OR REPLACE FUNCTION f_joueuses_equipe(p_nom_equipe IN VARCHAR2)
-RETURN t_joueuse_tab PIPELINED
+CREATE OR REPLACE FUNCTION P03_Joueuses_Equipe(p_nom_equipe IN VARCHAR2)
+RETURN P03_T_Joueuse_Tab PIPELINED
 IS
+    v_nb NUMBER;
     v_id_equipe P03_Equipe.id_equipe%TYPE;
+    alerteEquipe EXCEPTION;
 BEGIN
+    SELECT COUNT(*) INTO v_nb
+    FROM P03_Equipe
+    WHERE nom_equipe = p_nom_equipe;
+
+ IF (v_nb = 0) THEN
+        RAISE alerteEquipe;
+    END IF;
+
     SELECT id_equipe INTO v_id_equipe
     FROM P03_Equipe
     WHERE nom_equipe = p_nom_equipe;
+
 
     FOR r IN (SELECT nom_joueuse, prenom_joueuse, poste
               FROM P03_Joueuse
               WHERE id_equipe = v_id_equipe
               ORDER BY nom_joueuse)
     LOOP
-        PIPE ROW (t_joueuse_obj(r.nom_joueuse, r.prenom_joueuse, r.poste));
+        PIPE ROW (P03_T_Joueuse(r.nom_joueuse, r.prenom_joueuse, r.poste));
     END LOOP;
 
     RETURN;
@@ -204,13 +214,15 @@ BEGIN
 EXCEPTION
     WHEN NO_DATA_NEEDED THEN
         RETURN;
-    WHEN NO_DATA_FOUND THEN
-        RAISE_APPLICATION_ERROR(-20001, 'Équipe inconnue : ' || p_nom_equipe);
+    WHEN alerteEquipe THEN
+        DBMS_OUTPUT.PUT_LINE( 'Équipe inconnue : ' || p_nom_equipe);
+        RETURN;
     WHEN OTHERS THEN
-        RAISE_APPLICATION_ERROR(-20002, 'Erreur dans f_joueuses_equipe : ' || SQLERRM);
+        DBMS_OUTPUT.PUT_LINE( 'Erreur dans P03_joueuses_equipe : ' || SQLCODE || ':' || SQLERRM);
+        RETURN;
 END;
 /
 
 -- Utilisation
-SELECT * FROM TABLE(f_joueuses_equipe('France'));
+-- SELECT * FROM TABLE(f_joueuses_equipe('France'));
 

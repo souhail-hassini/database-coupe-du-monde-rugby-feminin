@@ -155,28 +155,39 @@ $$ LANGUAGE plpgsql;
 -- Test : CALL P03_Afficher_Titulaires_Finale(2022);
 
 
-
 --question 3 fonction table : objectif et de renvoyer le nom prénom et poste de toutes les joueuses d'une equipe
 
-CREATE OR REPLACE FUNCTION f_joueuse_table_equipe(p_nom_equipe VARCHAR)
+CREATE OR REPLACE FUNCTION P03_Joueuses_Equipe(p_nom_equipe VARCHAR)
 RETURNS TABLE (nom_joueuse VARCHAR, prenom_joueuse VARCHAR, poste VARCHAR) AS $$
 DECLARE
+    v_nb INTEGER; 
     v_id_equipe INTEGER;
 BEGIN
-    SELECT e.id_equipe INTO v_id_equipe
-    FROM P03_Equipe e
-    WHERE p_nom_equipe = e.nom_equipe;
+    SELECT COUNT(*) INTO v_nb
+    FROM P03_Equipe 
+    WHERE nom_equipe = p_nom_equipe;
+
+     IF v_nb = 0 THEN
+        RAISE EXCEPTION 'Équipe inconnue : %', p_nom_equipe;
+    END IF;
+
+    SELECT E.id_equipe INTO v_id_equipe
+    FROM P03_Equipe E
+    WHERE E.nom_equipe = p_nom_equipe;
 
     RETURN QUERY
-    SELECT j.nom_joueuse , j.prenom_joueuse , j.poste
-    FROM P03_Joueuse j
-    WHERE j.id_equipe = v_id_equipe
-    ORDER BY j.nom_joueuse;
 
-EXCEPTION
-    WHEN NO_DATA_FOUND THEN
-        RAISE EXCEPTION 'Equipe inconue : %', p_nom_equipe;
-    WHEN OTHERS THEN 
-        RAISE EXCEPTION 'Erreure dans f_joueuse_equipe : %',SQLERRM;
+    SELECT j.nom_joueuse , j.prenom_joueuse , j.poste
+    FROM P03_Joueuse J
+    WHERE J.id_equipe = v_id_equipe
+    ORDER BY J.nom_joueuse;
+
+EXCEPTION   
+
+    WHEN OTHERS THEN
+        RAISE EXCEPTION 'Erreur dans P03_Joueuse_Equipe : %', SQLERRM;
 END;
 $$ LANGUAGE plpgsql;
+
+
+-- Test : SELECT * FROM P03_Joueuses_Equipe('France');

@@ -156,6 +156,66 @@ END;
 
 -- Test : SELECT P03_Points_Equipe_Edition('France', 2022) FROM dual;
 
+-- 3-fonction table
+-- P03_Joueuses_Equipe : retourne le nom, le prénom et le poste de toutes les joueuses d'une équipe, à partir de son nom.
+-- Utile pour consulter l'effectif d'une équipe sans connaître son identifiant ; la fonction s'utilise comme une table dans un FROM.
+-- Exceptions : équipe inconnue (exception alerteEquipe) ou toute autre erreur, attrapées par WHEN OTHERS.
+
+
+CREATE OR REPLACE TYPE P03_T_Joueuse AS OBJECT (
+    nom_joueuse    VARCHAR2(100),
+    prenom_joueuse VARCHAR2(100),
+    poste          VARCHAR2(30)
+);
+/
+
+CREATE OR REPLACE TYPE P03_T_Joueuse_Tab AS TABLE OF P03_T_joueuse;
+/
+
+CREATE OR REPLACE FUNCTION P03_Joueuses_Equipe(p_nom_equipe IN VARCHAR2)
+RETURN P03_T_Joueuse_Tab PIPELINED
+IS
+    v_nb NUMBER;
+    v_id_equipe P03_Equipe.id_equipe%TYPE;
+    alerteEquipe EXCEPTION;
+BEGIN
+    SELECT COUNT(*) INTO v_nb
+    FROM P03_Equipe
+    WHERE nom_equipe = p_nom_equipe;
+
+ IF (v_nb = 0) THEN
+        RAISE alerteEquipe;
+    END IF;
+
+    SELECT id_equipe INTO v_id_equipe
+    FROM P03_Equipe
+    WHERE nom_equipe = p_nom_equipe;
+
+
+    FOR r IN (SELECT nom_joueuse, prenom_joueuse, poste
+              FROM P03_Joueuse
+              WHERE id_equipe = v_id_equipe
+              ORDER BY nom_joueuse)
+    LOOP
+        PIPE ROW (P03_T_Joueuse(r.nom_joueuse, r.prenom_joueuse, r.poste));
+    END LOOP;
+
+    RETURN;
+
+EXCEPTION
+    WHEN NO_DATA_NEEDED THEN
+        RETURN;
+    WHEN alerteEquipe THEN
+        DBMS_OUTPUT.PUT_LINE( 'Équipe inconnue : ' || p_nom_equipe);
+        RETURN;
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE( 'Erreur dans P03_joueuses_equipe : ' || SQLCODE || ':' || SQLERRM);
+        RETURN;
+END;
+/
+
+-- Utilisation
+-- Test : SET SERVEROUTPUT ON puis SELECT * FROM TABLE(P03_Joueuses_Equipe('France'));
 
 -- 4- Procedure avec curseur paramétrique 
 -- P03_Afficher_Titulaires_Finale : affiche, pour une édition donnée, les titulaires de chacune des deux équipes de la finale.
