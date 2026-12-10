@@ -47,7 +47,7 @@ FROM P03_Classement c
 JOIN P03_Edition ed ON ed.id_edition = c.id_edition
 JOIN P03_Equipe  eq ON eq.id_equipe  = c.id_equipe;
 
-SELECT * FROM P03_V_Classement_Edition;
+-- Test : SELECT * FROM P03_V_Classement_Edition;
 
 -- LES FONCTIONS ET LES PROCEDURES 
  
@@ -228,7 +228,7 @@ FROM P03_Feuille_Match
 GROUP BY id_joueuse;
 
 -- Étape 1 : fonction de type trigger (sans paramètre), qui utilise les variables automatiques NEW, OLD et TG_OP
-CREATE FUNCTION P03_Fn_Stat_Joueuse() RETURNS trigger AS $$
+CREATE OR REPLACE FUNCTION P03_Fn_Stat_Joueuse() RETURNS trigger AS $$
 DECLARE
     v_nb INTEGER;
 BEGIN
