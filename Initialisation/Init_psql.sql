@@ -10,7 +10,7 @@ DROP VIEW IF EXISTS P03_V_Score_Totale;
 
 
 -- 2. Tables 
-\i Creation/creation_Psql.sql;
+\i< Creation/creation_Psql.sql;
 
 
 -- 3. Vues
