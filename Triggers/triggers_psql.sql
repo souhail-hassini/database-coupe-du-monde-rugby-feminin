@@ -50,7 +50,7 @@ CREATE TRIGGER P03_Trg_Stat_Joueuse
     AFTER INSERT OR UPDATE OR DELETE ON P03_Feuille_Match FOR EACH ROW
     EXECUTE PROCEDURE P03_Fn_Stat_Joueuse();
 
-
+-- Test : INSERT INTO P03_Feuille_Match VALUES (2, 1, 1); SELECT * FROM P03_Stat_Joueuse WHERE id_joueuse = 1;  -- 9 matchs -> 10 matchs, 6 -> 7 titularisations
 
 -- 2-trigger après toutes les modifications (une fois par instruction)
 -- P03_Trig_Journal_Joueuse : après un INSERT, un UPDATE ou un DELETE sur P03_Joueuse, ajoute une seule ligne dans P03_Journal_Joueuse, quel que soit le nombre de lignes modifiées.
