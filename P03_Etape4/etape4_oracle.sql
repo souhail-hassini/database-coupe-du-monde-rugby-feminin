@@ -214,7 +214,6 @@ EXCEPTION
 END;
 /
 
--- Utilisation
 -- Test : SET SERVEROUTPUT ON puis SELECT * FROM TABLE(P03_Joueuses_Equipe('France'));
 
 -- 4- Procedure avec curseur paramétrique 
