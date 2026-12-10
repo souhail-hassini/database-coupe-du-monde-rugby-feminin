@@ -47,3 +47,22 @@ JOIN P03_Edition ed ON ed.id_edition = c.id_edition
 JOIN P03_Equipe  eq ON eq.id_equipe  = c.id_equipe;
 
 -- Test : SELECT * FROM P03_V_Classement_Edition;
+
+-- Nettoyage et import de la base de données
+
+-- Suppression complète de la base P03 (MySQL)
+
+-- vues
+DROP VIEW IF EXISTS P03_V_Resultat_Match;
+DROP VIEW IF EXISTS P03_V_Classement_Edition;
+DROP VIEW IF EXISTS P03_V_Score_Totale;
+
+-- tables
+DROP TABLE IF EXISTS P03_Feuille_Match;
+DROP TABLE IF EXISTS P03_Score;
+DROP TABLE IF EXISTS P03_Classement;
+DROP TABLE IF EXISTS P03_Match;
+DROP TABLE IF EXISTS P03_Joueuse;
+DROP TABLE IF EXISTS P03_Edition;
+DROP TABLE IF EXISTS P03_Equipe;
+DROP TABLE IF EXISTS P03_Stade;
