@@ -1,5 +1,3 @@
-
-
 -- vue P03_V_Score_Totale : Calcule le score total de chaque équipe par match (non stocké, car dérivé) selon le barème de l'édition (essai à 4 pts en 1991, 5 ensuite).
 -- Évite de refaire le calcul et les jointures, et sert de base aux fonctions et triggers (vainqueur, parcours, statistiques).
 
@@ -11,6 +9,7 @@ FROM P03_Score s
 JOIN P03_Match   m ON m.id_match   = s.id_match
 JOIN P03_Edition e ON e.id_edition = m.id_edition;
 
+-- Test : SELECT * FROM P03_V_Score_Totale WHERE id_match = 1;  -- les deux équipes du 1er match avec leur score
 
 -- P03_V_Resultat_Match : donne, pour chaque match, l'édition, la date, la phase, le stade, les deux équipes avec leurs points et le vainqueur.
 -- Utile pour lire un résultat sur une seule ligne, sans refaire les six jointures et sans connaître le calcul des points ; le vainqueur est calculé, et vaut NULL en cas d'égalité.
@@ -31,6 +30,7 @@ FROM P03_V_Score_Totale V1
   INNER JOIN P03_Equipe Q1 ON Q1.id_equipe = V1.id_equipe
   INNER JOIN P03_Equipe Q2 ON Q2.id_equipe = V2.id_equipe;
 
+-- Test : SELECT * FROM P03_V_Resultat_Match WHERE phase_match = 'finale';  -- les finales de toutes les éditions avec le vainqueur
 
 -- P03_V_Classement_Edition : donne, pour chaque édition, le classement de chaque équipe (poule, points, position en poule, position générale) avec le nom de l'équipe, l'année et le pays hôte.
 -- Utile pour lire un classement sans faire les jointures avec les tables Edition et Equipe.
@@ -47,5 +47,5 @@ FROM P03_Classement c
 JOIN P03_Edition ed ON ed.id_edition = c.id_edition
 JOIN P03_Equipe  eq ON eq.id_equipe  = c.id_equipe;
 
-SELECT * FROM P03_V_Classement_Edition;
+-- Test : SELECT * FROM P03_V_Classement_Edition;
 
