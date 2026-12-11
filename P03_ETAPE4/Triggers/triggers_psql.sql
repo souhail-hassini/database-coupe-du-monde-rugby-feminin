@@ -17,7 +17,7 @@ FROM P03_Feuille_Match
 GROUP BY id_joueuse;
 
 -- Étape 1 : fonction de type trigger (sans paramètre), qui utilise les variables automatiques NEW, OLD et TG_OP
-CREATE FUNCTION P03_Fn_Stat_Joueuse() RETURNS trigger AS $$
+CREATE OR REPLACE FUNCTION P03_Fn_Stat_Joueuse() RETURNS trigger AS $$
 DECLARE
     v_nb INTEGER;
 BEGIN
@@ -50,7 +50,10 @@ CREATE TRIGGER P03_Trg_Stat_Joueuse
     AFTER INSERT OR UPDATE OR DELETE ON P03_Feuille_Match FOR EACH ROW
     EXECUTE PROCEDURE P03_Fn_Stat_Joueuse();
 
--- Test : INSERT INTO P03_Feuille_Match VALUES (2, 1, 1); SELECT * FROM P03_Stat_Joueuse WHERE id_joueuse = 1;  -- 9 matchs -> 10 matchs, 6 -> 7 titularisations
+-- Test :DELETE FROM P03_Feuille_Match WHERE id_match = 2 AND id_joueuse = 1;
+--INSERT INTO P03_Feuille_Match VALUES (2, 1, 1);
+-- SELECT * FROM P03_Stat_Joueuse WHERE id_joueuse = 1;
+-- Test réussit
 
 -- 2-trigger après toutes les modifications (une fois par instruction)
 -- P03_Trig_Journal_Joueuse : après un INSERT, un UPDATE ou un DELETE sur P03_Joueuse, ajoute une seule ligne dans P03_Journal_Joueuse, quel que soit le nombre de lignes modifiées.
@@ -76,5 +79,7 @@ CREATE TRIGGER P03_Trig_Journal_Joueuse
     AFTER INSERT OR UPDATE OR DELETE ON P03_Joueuse FOR EACH STATEMENT
     EXECUTE PROCEDURE P03_Journaliser_Joueuse();
 
--- Test : CALL P03_Ajouter_Joueuse('Dupont', 'Marie', '2000-05-12', 'ailier', 'France');
+-- Test :
+-- CALL P03_Ajouter_Joueuse('Dupont', 'Marie', '2000-05-12', 'ailier', 'France');
 -- SELECT * FROM P03_Journal_Joueuse;
+-- Test réussit 
