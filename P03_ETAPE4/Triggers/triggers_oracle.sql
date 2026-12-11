@@ -43,7 +43,9 @@ BEGIN
 END;
 /
 
--- Test : INSERT INTO P03_Feuille_Match VALUES (2, 1, 1); SELECT * FROM P03_Stat_Joueuse WHERE id_joueuse = 1;  -- 9 matchs -> 10 matchs, 6 -> 7 titularisations
+-- Test : INSERT INTO P03_Feuille_Match VALUES (2, 1, 1); 
+-- SELECT * FROM P03_Stat_Joueuse WHERE id_joueuse = 1; 
+-- Test réussit
 
 
 -- 2-trigger apres toutes les modifications (une fois par instruction) 
@@ -76,6 +78,6 @@ BEGIN
  END;
 /
 
--- Test : SET SERVEROUTPUT ON puit EXECUTE P03_Ajouter_Joueuse('Dupont', 'Marie', DATE '2000-05-12',  'ailier', 'France');
+-- Test : SET SERVEROUTPUT ON EXECUTE P03_Ajouter_Joueuse('Dupont', 'Marie', DATE '2000-05-12',  'ailier', 'France');
 -- SELECT * FROM P03_Journal_Joueuse;
 

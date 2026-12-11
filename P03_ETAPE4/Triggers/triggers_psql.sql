@@ -50,8 +50,9 @@ CREATE TRIGGER P03_Trg_Stat_Joueuse
     AFTER INSERT OR UPDATE OR DELETE ON P03_Feuille_Match FOR EACH ROW
     EXECUTE PROCEDURE P03_Fn_Stat_Joueuse();
 
--- Test :DELETE FROM P03_Feuille_Match WHERE id_match = 2 AND id_joueuse = 1;
---INSERT INTO P03_Feuille_Match VALUES (2, 1, 1);
+-- Tests :
+-- DELETE FROM P03_Feuille_Match WHERE id_match = 2 AND id_joueuse = 1;
+-- INSERT INTO P03_Feuille_Match VALUES (2, 1, 1);
 -- SELECT * FROM P03_Stat_Joueuse WHERE id_joueuse = 1;
 -- Test réussit
 

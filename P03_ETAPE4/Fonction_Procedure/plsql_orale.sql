@@ -43,6 +43,7 @@ END;
 
 
 -- Test : SET SERVEROUTPUT ON puis EXECUTE P03_Ajouter_Joueuse('Dupont', 'Marie', DATE '2000-05-12', 'ailier', 'France');
+-- Test réussit
 
 -- 2-fonction qui retourne une valeur simple
 -- P03_Points_Equipe_Edition : retourne le total de points marqués par une équipe sur une édition, à partir de son nom et de l'année.
@@ -108,6 +109,7 @@ END;
 /
 
 -- Test : SELECT P03_Points_Equipe_Edition('France', 2022) FROM dual;
+-- Test réussit
 
 -- 3-fonction table
 -- P03_Joueuses_Equipe : renvoie le nom, le prénom et le poste de toutes les joueuses d'une équipe.
@@ -167,7 +169,7 @@ END;
 /
 
 -- Test : SELECT * FROM TABLE(P03_Joueuses_Equipe('France'));
-
+-- Test réussit
 
 -- 4 Procedure avec curseur paramétrique 
 
@@ -231,4 +233,4 @@ END;
 /
 
 -- Test : SET SERVEROUTPUT ON puis EXECUTE P03_Afficher_Titulaires_Finale(2022);
-
+-- Test réussit
