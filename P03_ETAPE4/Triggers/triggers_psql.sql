@@ -83,4 +83,4 @@ CREATE TRIGGER P03_Trig_Journal_Joueuse
 -- Test :
 -- CALL P03_Ajouter_Joueuse('Dupont', 'Marie', '2000-05-12', 'ailier', 'France');
 -- SELECT * FROM P03_Journal_Joueuse;
--- Test réussit 
+-- Test réussit
