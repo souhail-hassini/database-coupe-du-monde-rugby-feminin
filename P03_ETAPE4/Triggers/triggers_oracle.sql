@@ -43,8 +43,8 @@ BEGIN
 END;
 /
 
--- Test : INSERT INTO P03_Feuille_Match VALUES (2, 1, 1); 
--- SELECT * FROM P03_Stat_Joueuse WHERE id_joueuse = 1; 
+-- Test : INSERT INTO P03_Feuille_Match VALUES (2, 1, 1);
+-- SELECT * FROM P03_Stat_Joueuse WHERE id_joueuse = 1;
 -- Test réussit
 
 
