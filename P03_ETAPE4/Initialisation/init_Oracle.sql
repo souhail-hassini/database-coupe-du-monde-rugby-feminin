@@ -1,22 +1,25 @@
--- Init_psql.sql (PostgreSQL) : script principal, supprime puis recrée tout le projet P03 en appelant les autres fichiers.
- 
-SET NAMES 'utf8';
- 
--- 1. Nettoyage : suppression des triggers, fonctions, procédures, vues et tables
-\i P03_ETAPE4/Nettoyage/nettoyage_psql.sql
- 
+-- Init_Oracle.sql (Oracle) : script principal, supprime puis recrée tout le projet P03 en appelant les autres fichiers.
+
+SET ECHO ON
+SET DEFINE OFF
+WHENEVER SQLERROR CONTINUE
+
+-- 1. Nettoyage : suppression des triggers, fonctions, procédures, types, vues et tables
+@P03_ETAPE4/Nettoyage/nettoyage_Oracle.sql
+
 -- 2. Tables
-\i Creation/creation_Psql.sql
- 
+@Creation/creation_Oracle.sql
+
 -- 3. Insertion
-\i Insertion/Insertion_Psql.sql
- 
+@Insertion/Insertion_Oracle.sql
+
 -- 4. Vues
-\i P03_ETAPE4/Vues/vues_psql.sql
- 
+@P03_ETAPE4/Vues/vues_Oracle.sql
+
 -- 5. Fonctions et procédures
-\i P03_ETAPE4/Fonction_Procedure/plsql_psql.sql
- 
+@P03_ETAPE4/Fonction_Procedure/plsql_Oracle.sql
+
 -- 6. Triggers (après les données, pour que P03_Journal_Joueuse démarre vide)
-\i P03_ETAPE4/Triggers/triggers_psql.sql
- 
+@P03_ETAPE4/Triggers/triggers_Oracle.sql
+
+COMMIT;
