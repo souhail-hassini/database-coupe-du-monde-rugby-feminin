@@ -95,6 +95,45 @@ $$;
 
 -- Test : SELECT P03_Points_Equipe_Edition('France', 2022);
 
+-- 3-Fonction table
+-- P03_Joueuses_Equipe : renvoie le nom, le prénom et le poste de toutes les joueuses d'une équipe.
+-- Utile pour lister un effectif en l'interrogeant comme une table, à partir du seul nom de l'équipe.
+-- Exceptions : équipe inconnue (erreur levée avec RAISE EXCEPTION) ou toute autre erreur, attrapées par WHEN OTHERS.
+
+CREATE OR REPLACE FUNCTION P03_Joueuses_Equipe(p_nom_equipe VARCHAR)
+RETURNS TABLE (nom_joueuse VARCHAR, prenom_joueuse VARCHAR, poste VARCHAR) AS $$
+DECLARE
+    v_nb INTEGER; 
+    v_id_equipe INTEGER;
+BEGIN
+    SELECT COUNT(*) INTO v_nb
+    FROM P03_Equipe 
+    WHERE nom_equipe = p_nom_equipe;
+
+     IF v_nb = 0 THEN
+        RAISE EXCEPTION 'Équipe inconnue : %', p_nom_equipe;
+    END IF;
+
+    SELECT E.id_equipe INTO v_id_equipe
+    FROM P03_Equipe E
+    WHERE E.nom_equipe = p_nom_equipe;
+
+    RETURN QUERY
+
+    SELECT j.nom_joueuse , j.prenom_joueuse , j.poste
+    FROM P03_Joueuse J
+    WHERE J.id_equipe = v_id_equipe
+    ORDER BY J.nom_joueuse;
+
+EXCEPTION   
+
+    WHEN OTHERS THEN
+        RAISE EXCEPTION 'Erreur dans P03_Joueuses_Equipe : %', SQLERRM;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Test : SELECT * FROM P03_Joueuses_Equipe('France');
+
 -- 4-procédure avec curseur paramétrique
 -- P03_Afficher_Titulaires_Finale : affiche, pour une édition donnée, les titulaires de chacune des deux équipes de la finale.
 -- Utile pour consulter la composition des finalistes en donnant seulement l'année ; le curseur paramétrique c_titulaires est ouvert une fois par équipe, avec le match et l'équipe en paramètres.
@@ -155,39 +194,3 @@ $$ LANGUAGE plpgsql;
 -- Test : CALL P03_Afficher_Titulaires_Finale(2022);
 
 
---question 3 fonction table : objectif et de renvoyer le nom prénom et poste de toutes les joueuses d'une equipe
-
-CREATE OR REPLACE FUNCTION P03_Joueuses_Equipe(p_nom_equipe VARCHAR)
-RETURNS TABLE (nom_joueuse VARCHAR, prenom_joueuse VARCHAR, poste VARCHAR) AS $$
-DECLARE
-    v_nb INTEGER; 
-    v_id_equipe INTEGER;
-BEGIN
-    SELECT COUNT(*) INTO v_nb
-    FROM P03_Equipe 
-    WHERE nom_equipe = p_nom_equipe;
-
-     IF v_nb = 0 THEN
-        RAISE EXCEPTION 'Équipe inconnue : %', p_nom_equipe;
-    END IF;
-
-    SELECT E.id_equipe INTO v_id_equipe
-    FROM P03_Equipe E
-    WHERE E.nom_equipe = p_nom_equipe;
-
-    RETURN QUERY
-
-    SELECT j.nom_joueuse , j.prenom_joueuse , j.poste
-    FROM P03_Joueuse J
-    WHERE J.id_equipe = v_id_equipe
-    ORDER BY J.nom_joueuse;
-
-EXCEPTION   
-
-    WHEN OTHERS THEN
-        RAISE EXCEPTION 'Erreur dans P03_Joueuse_Equipe : %', SQLERRM;
-END;
-$$ LANGUAGE plpgsql;
-
-
--- Test : SELECT * FROM P03_Joueuses_Equipe('France');

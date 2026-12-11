@@ -1,3 +1,8 @@
+-- POUR LS LIGNES VIDES DANS LE FICHIER 
+
+SET SQLBLANKLINES ON
+SET SERVEROUTPUT ON
+
 -- 1-procédure d'édition de données
 -- P03_Ajouter_Joueuse : ajoute une joueuse dans une équipe à partir de son nom, de son prénom, de sa date de naissance, de son poste et du nom de son équipe.
 -- Utile pour compléter l'effectif sans connaître l'identifiant de l'équipe : la procédure le retrouve à partir du nom.
@@ -104,6 +109,65 @@ END;
 
 -- Test : SELECT P03_Points_Equipe_Edition('France', 2022) FROM dual;
 
+-- 3-fonction table
+-- P03_Joueuses_Equipe : renvoie le nom, le prénom et le poste de toutes les joueuses d'une équipe.
+-- Utile pour lister un effectif en l'interrogeant comme une table, à partir du seul nom de l'équipe ; les types P03_T_Joueuse et P03_T_Joueuse_Tab décrivent les lignes renvoyées.
+-- Exceptions : équipe inconnue (alerteEquipe) ou toute autre erreur, attrapées par WHEN OTHERS ; chaque gestionnaire se termine par RETURN.
+
+CREATE OR REPLACE TYPE P03_T_Joueuse AS OBJECT (
+    nom_joueuse    VARCHAR2(100),
+    prenom_joueuse VARCHAR2(100),
+    poste          VARCHAR2(30)
+);
+/
+
+CREATE OR REPLACE TYPE P03_T_Joueuse_Tab AS TABLE OF P03_T_joueuse;
+/
+
+CREATE OR REPLACE FUNCTION P03_Joueuses_Equipe(p_nom_equipe IN VARCHAR2)
+RETURN P03_T_Joueuse_Tab PIPELINED
+IS
+    v_nb NUMBER;
+    v_id_equipe P03_Equipe.id_equipe%TYPE;
+    alerteEquipe EXCEPTION;
+BEGIN
+    SELECT COUNT(*) INTO v_nb
+    FROM P03_Equipe
+    WHERE nom_equipe = p_nom_equipe;
+
+ IF (v_nb = 0) THEN
+        RAISE alerteEquipe;
+    END IF;
+
+    SELECT id_equipe INTO v_id_equipe
+    FROM P03_Equipe
+    WHERE nom_equipe = p_nom_equipe;
+
+
+    FOR r IN (SELECT nom_joueuse, prenom_joueuse, poste
+              FROM P03_Joueuse
+              WHERE id_equipe = v_id_equipe
+              ORDER BY nom_joueuse)
+    LOOP
+        PIPE ROW (P03_T_Joueuse(r.nom_joueuse, r.prenom_joueuse, r.poste));
+    END LOOP;
+
+    RETURN;
+
+EXCEPTION
+    WHEN NO_DATA_NEEDED THEN
+        RETURN;
+    WHEN alerteEquipe THEN
+        DBMS_OUTPUT.PUT_LINE( 'Equipe inconnue : ' || p_nom_equipe);
+        RETURN;
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE( 'Erreur dans P03_joueuses_equipe : ' || SQLCODE || ':' || SQLERRM);
+        RETURN;
+END;
+/
+
+-- Test : SELECT * FROM TABLE(P03_Joueuses_Equipe('France'));
+
 
 -- 4 Procedure avec curseur paramétrique 
 
@@ -167,62 +231,4 @@ END;
 /
 
 -- Test : SET SERVEROUTPUT ON puis EXECUTE P03_Afficher_Titulaires_Finale(2022);
-
-
--- Q3 Fonction table : joueuses d'une équipe (Oracle)
-
-CREATE OR REPLACE TYPE P03_T_Joueuse AS OBJECT (
-    nom_joueuse    VARCHAR2(100),
-    prenom_joueuse VARCHAR2(100),
-    poste          VARCHAR2(30)
-);
-/
-
-CREATE OR REPLACE TYPE P03_T_Joueuse_Tab AS TABLE OF P03_T_joueuse;
-/
-
-CREATE OR REPLACE FUNCTION P03_Joueuses_Equipe(p_nom_equipe IN VARCHAR2)
-RETURN P03_T_Joueuse_Tab PIPELINED
-IS
-    v_nb NUMBER;
-    v_id_equipe P03_Equipe.id_equipe%TYPE;
-    alerteEquipe EXCEPTION;
-BEGIN
-    SELECT COUNT(*) INTO v_nb
-    FROM P03_Equipe
-    WHERE nom_equipe = p_nom_equipe;
-
- IF (v_nb = 0) THEN
-        RAISE alerteEquipe;
-    END IF;
-
-    SELECT id_equipe INTO v_id_equipe
-    FROM P03_Equipe
-    WHERE nom_equipe = p_nom_equipe;
-
-
-    FOR r IN (SELECT nom_joueuse, prenom_joueuse, poste
-              FROM P03_Joueuse
-              WHERE id_equipe = v_id_equipe
-              ORDER BY nom_joueuse)
-    LOOP
-        PIPE ROW (P03_T_Joueuse(r.nom_joueuse, r.prenom_joueuse, r.poste));
-    END LOOP;
-
-    RETURN;
-
-EXCEPTION
-    WHEN NO_DATA_NEEDED THEN
-        RETURN;
-    WHEN alerteEquipe THEN
-        DBMS_OUTPUT.PUT_LINE( 'Équipe inconnue : ' || p_nom_equipe);
-        RETURN;
-    WHEN OTHERS THEN
-        DBMS_OUTPUT.PUT_LINE( 'Erreur dans P03_joueuses_equipe : ' || SQLCODE || ':' || SQLERRM);
-        RETURN;
-END;
-/
-
--- Utilisation
--- SELECT * FROM TABLE(f_joueuses_equipe('France'));
 
