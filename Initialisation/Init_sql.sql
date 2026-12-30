@@ -2,22 +2,16 @@
 
 SET NAMES 'utf8mb4';
 
--- ------------------------------------------------------------
--- 1. Suppression de tous les anciens objets (regroupée ici pour éviter
---    qu'un fichier ne supprime ce qu'un autre vient de créer)
--- ------------------------------------------------------------
-DROP VIEW IF EXISTS P03_V_Classement_Edition;
-DROP VIEW IF EXISTS P03_V_Resultat_Match;
-DROP VIEW IF EXISTS P03_V_Score_Totale;
+-- Init_sql.sql (MySQL) : script principal, supprime puis recrée tout le projet P03 en appelant les autres fichiers.
 
+-- 1 Nettoyage : suppression des vues et des tables
+SOURCE Nettoyage/nettoyage_mysql.sql;
 
--- 2. Tables 
+-- 2 Tables 
 SOURCE Creation/Creation_Sql.sql;
 
-
--- 3. Vues
-SOURCE Vues/vues_mysql.sql;
-
-
--- 4 insertion
+-- 3 insertion
 SOURCE Insertion/Insertion_Sql.sql;
+
+-- 4 Vues
+SOURCE Vues/vues_sql.sql;

@@ -1,26 +1,21 @@
 SET NAMES 'utf8';
 
--- ------------------------------------------------------------
--- 1. Suppression de tous les anciens objets (regroupée ici pour éviter
---    qu'un fichier ne supprime ce qu'un autre vient de créer)
--- ------------------------------------------------------------
-DROP VIEW IF EXISTS P03_V_Classement_Edition;
-DROP VIEW IF EXISTS P03_V_Resultat_Match;
-DROP VIEW IF EXISTS P03_V_Score_Totale;
+-- Init_psql.sql (PostgreSQL) : script principal, supprime puis recrée tout le projet P03 en appelant les autres fichiers.
 
+-- 1 Nettoyage : suppression des triggers, fonctions, procédures, vues et tables
+\i Nettoyage/nettoyage_psql.sql;
 
--- 2. Tables 
-\i< Creation/creation_Psql.sql;
+-- 2 Tables 
+\i Creation/creation_Psql.sql;
 
+-- 3 insertion
+\i Insertion/Insertion_Psql.sql;
 
--- 3. Vues
+-- 4 Vues
 \i Vues/vues_psql.sql;
 
---4 triger
-\i Triggers/triggers_psql.sql
+-- 5 Fonctions et procédures
+\i Fonction_Procedure/plsql_psql.sql;
 
---5 fonction/procedure
-\i Fonction_Procedure/plsql_psql.sql
-
--- 4 insertion
-\i Insertion/Insertion_Psql.sql;
+-- 6. Triggers (après les données, pour que P03_Journal_Joueuse démarre vide)
+\i Triggers/triggers_psql.sql;

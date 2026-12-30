@@ -31,6 +31,8 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Test : CALL P03_Ajouter_Joueuse('Dupont', 'Marie', '2000-05-12', 'ailier', 'France');
+-- Test reussit 
+
 
 -- 2-fonction qui retourne une valeur simple
 -- P03_Points_Equipe_Edition : retourne le total de points marqués par une équipe sur une édition, à partir de son nom et de l'année.
@@ -94,6 +96,7 @@ END;
 $$;
 
 -- Test : SELECT P03_Points_Equipe_Edition('France', 2022);
+-- Test réussit 
 
 -- 3-Fonction table
 -- P03_Joueuses_Equipe : renvoie le nom, le prénom et le poste de toutes les joueuses d'une équipe.
@@ -133,6 +136,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Test : SELECT * FROM P03_Joueuses_Equipe('France');
+-- Test reussit 
+
+
 
 -- 4-procédure avec curseur paramétrique
 -- P03_Afficher_Titulaires_Finale : affiche, pour une édition donnée, les titulaires de chacune des deux équipes de la finale.
@@ -192,5 +198,6 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Test : CALL P03_Afficher_Titulaires_Finale(2022);
+-- Test reussit 
 
 

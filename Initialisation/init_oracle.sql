@@ -5,7 +5,7 @@ SET DEFINE OFF
 WHENEVER SQLERROR CONTINUE
 
 -- 1. Nettoyage : suppression des triggers, fonctions, procédures, types, vues et tables
-@P03_ETAPE4/Nettoyage/nettoyage_Oracle.sql
+@Nettoyage/nettoyage_oracle.sql
 
 -- 2. Tables
 @Creation/creation_Oracle.sql
@@ -14,12 +14,12 @@ WHENEVER SQLERROR CONTINUE
 @Insertion/Insertion_Oracle.sql
 
 -- 4. Vues
-@P03_ETAPE4/Vues/vues_Oracle.sql
+@Vues/vues_oracle.sql
 
 -- 5. Fonctions et procédures
-@P03_ETAPE4/Fonction_Procedure/plsql_Oracle.sql
+@Fonction_Procedure/plsql_oracle.sql
 
 -- 6. Triggers (après les données, pour que P03_Journal_Joueuse démarre vide)
-@P03_ETAPE4/Triggers/triggers_Oracle.sql
+@Triggers/triggers_oracle.sql
 
 COMMIT;
