@@ -1,4 +1,4 @@
-# Coupe du monde féminine de rugby à XV : base de données
+# Base de données de la Coupe du monde féminine de rugby à XV.
 
 Base de données relationnelle sur les 10 éditions de la Coupe du monde féminine de rugby à XV (1991 à 2025) : éditions, équipes, stades, matchs, joueuses, classements, scores et feuilles de match.
 
@@ -47,29 +47,6 @@ Rapports/             rapports du projet (modèle relationnel, modèle entité/a
 
 Chaque dossier contient un fichier par SGBD (`..._psql`, `..._sql` pour MySQL, `..._Oracle`).
 
-## Installation
-
-Lancer les scripts depuis la racine du dépôt : les chemins sont relatifs. Les scripts d'initialisation commencent par un nettoyage, donc ils peuvent être relancés sans risque ; au premier lancement, le nettoyage signale que certains objets n'existent pas, c'est normal.
-
-**PostgreSQL**
-
-```
-psql -d ma_base -f Initialisation/Init_psql.sql
-```
-
-**MySQL** (le script s'arrête aux vues : MySQL n'a ni routines ni triggers dans ce projet)
-
-```
-mysql --default-character-set=utf8mb4 ma_base
-mysql> SOURCE Initialisation/Init_sql.sql;
-```
-
-**Oracle** (SQL*Plus)
-
-```
-sqlplus utilisateur@service
-SQL> @Initialisation/init_oracle.sql
-```
 
 ## Limites des données
 
