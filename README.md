@@ -1,70 +1,124 @@
-# Base de données de la Coupe du monde féminine de rugby à XV.
+# Base de données de la Coupe du monde féminine de rugby à XV
 
-Base de données relationnelle sur les 10 éditions de la Coupe du monde féminine de rugby à XV (1991 à 2025) : éditions, équipes, stades, matchs, joueuses, classements, scores et feuilles de match.
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![Oracle](https://img.shields.io/badge/Oracle-F80000?style=flat-square&logo=oracle&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-336791?style=flat-square&logo=postgresql&logoColor=white)
 
-Le projet couvre la modélisation, l'implantation dans trois SGBD (PostgreSQL, MySQL, Oracle), l'alimentation, les requêtes SQL, puis les vues, fonctions, procédures et triggers.
+Base de données relationnelle couvrant les **10 éditions de la Coupe du monde féminine de rugby à XV (1991 à 2025)** : éditions, équipes, stades, matchs, joueuses, classements, scores et feuilles de match.
 
-Projet de SGBD (L3 Informatique, Université Le Havre Normandie), réalisé à quatre : Chiraz Drouiche, Souhail Hassini, Louka Belhandouz, Walid Benyelloul.
+Projet universitaire réalisé en **Licence 3 Informatique** à l'Université Le Havre Normandie, par un groupe de quatre étudiants : Chiraz Drouiche, Souhail Hassini, Louka Belhandouz et Walid Benyelloul.
 
-## Ce que contient la base
+**Périmètre :** modélisation conceptuelle et relationnelle, normalisation, implantation sur trois SGBD (PostgreSQL, MySQL, Oracle), chargement des données, requêtes SQL, puis vues, fonctions, procédures et triggers.
 
-| Table | Lignes | Table | Lignes |
-|---|---|---|---|
-| Edition | 10 | Classement | 132 |
-| Equipe | 24 | Score | 596 |
-| Stade | 40 | Joueuse | 2 420 |
-| Match | 298 | Feuille_Match | 13 629 |
+---
 
-Huit tables en BCNF, toutes préfixées `P03_`. Le score total d'une équipe dans un match n'est pas stocké : il est calculé par une vue, à partir des essais, transformations, pénalités et drops (l'essai vaut 4 points en 1991, 5 points ensuite).
+## Ma contribution
 
-Au-dessus des tables, l'étape 4 ajoute :
+J'ai coordonné le projet et réalisé la majorité du travail : **136 des 214 commits du dépôt** (environ 64 %).
 
-| Objet | Rôle |
-|---|---|
-| Vue `P03_V_Score_Totale` | points et score total de chaque équipe dans chaque match |
-| Vue `P03_V_Resultat_Match` | un match par ligne : édition, date, phase, stade, deux équipes, points, vainqueur |
-| Vue `P03_V_Classement_Edition` | classement de chaque équipe par édition |
-| Procédure `P03_Ajouter_Joueuse` | ajoute une joueuse à partir du nom de son équipe |
-| Fonction `P03_Points_Equipe_Edition` | total de points d'une équipe sur une édition |
-| Fonction `P03_Joueuses_Equipe` | effectif d'une équipe, interrogeable comme une table |
-| Procédure `P03_Afficher_Titulaires_Finale` | titulaires des deux finalistes d'une édition (curseur paramétré) |
-| Trigger `P03_Trg_Stat_Joueuse` | tient à jour, ligne par ligne, les matchs et titularisations de chaque joueuse |
-| Trigger `P03_Trig_Journal_Joueuse` | ajoute une ligne de journal par instruction sur la table des joueuses |
+- Coordination de l'équipe : répartition des tâches, suivi de l'avancement et gestion du dépôt Git
+- Écriture et correction des scripts de création et d'insertion pour PostgreSQL, MySQL et Oracle
+- Responsable des tests : vérification des scripts et des requêtes sur les trois SGBD, et tests unitaires des vues, fonctions, procédures et triggers
+- Correction des erreurs, réorganisation de l'architecture du dépôt et rédaction du README
+
+---
+
+## Modèle de données
+
+Le modèle comporte **8 tables en forme normale de Boyce-Codd (BCNF)**, toutes préfixées par `P03_`.
+
+| Table | Contenu | Lignes |
+| --- | --- | ---: |
+| `P03_Edition` | Éditions de la compétition | 10 |
+| `P03_Equipe` | Sélections nationales | 24 |
+| `P03_Stade` | Stades | 40 |
+| `P03_Match` | Matchs | 298 |
+| `P03_Classement` | Classements par édition | 132 |
+| `P03_Score` | Détail des points par équipe et par match | 596 |
+| `P03_Joueuse` | Joueuses | 2 420 |
+| `P03_Feuille_Match` | Feuilles de match (titulaires et remplaçantes) | 13 629 |
+
+**Choix de conception :** le score total d'une équipe n'est pas stocké, pour éviter toute redondance. Une vue le calcule à partir des essais, transformations, pénalités et drops, en tenant compte de l'évolution des règles : un essai valait 4 points en 1991 et 5 points à partir de 1994.
+
+Le détail du modèle est présenté dans les rapports (voir [Rapports](#rapports)).
+
+---
+
+## Objets de la base (étape 4)
+
+| Type | Objets |
+| --- | --- |
+| Vues | `P03_V_Score_Totale`, `P03_V_Resultat_Match`, `P03_V_Classement_Edition` |
+| Procédures | `P03_Ajouter_Joueuse`, `P03_Afficher_Titulaires_Finale` |
+| Fonctions | `P03_Points_Equipe_Edition`, `P03_Joueuses_Equipe` |
+| Triggers | `P03_Trg_Stat_Joueuse`, `P03_Trig_Journal_Joueuse` |
+
+Les vues existent sur les trois SGBD. Les fonctions, procédures et triggers sont implantés sur PostgreSQL et Oracle.
+
+---
 
 ## Structure du dépôt
 
 ```
-Creation/             création des tables
-Insertion/            alimentation (mêmes données dans les trois SGBD)
-Requetes/             requêtes SQL commentées (jointures, ensembles, sous-requêtes, agrégats)
-Vues/                 vues
-Fonction_Procedure/   fonctions et procédures (PostgreSQL et Oracle)
-Triggers/             triggers (PostgreSQL et Oracle)
-Nettoyage/            suppression de tous les objets du projet
-Initialisation/       scripts qui enchaînent nettoyage, création, insertion, vues, routines et triggers
-Rapports/             rapports du projet (modèle relationnel, modèle entité/association)
+├── Creation/            Création des tables et des contraintes
+├── Insertion/           Chargement des données
+├── Requetes/            Requêtes SQL
+├── Vues/                Vues
+├── Fonction_Procedure/  Fonctions et procédures
+├── Triggers/            Triggers
+├── Nettoyage/           Suppression des objets
+├── Initialisation/      Scripts qui enchaînent toutes les étapes
+└── Rapports/            Rapports de conception (PDF)
 ```
 
-Chaque dossier contient un fichier par SGBD (`..._psql`, `..._sql` pour MySQL, `..._Oracle`).
+Chaque dossier contient un fichier par SGBD, identifié par son suffixe : `_psql` (PostgreSQL), `_sql` (MySQL) et `_Oracle` (Oracle).
 
+---
 
-## Limites des données
+## Installation
 
-Les sources ne sont pas complètes, et la base le reflète plutôt que d'inventer :
+Le dossier `Initialisation/` contient, pour chaque SGBD, un script qui crée la base et exécute toutes les étapes dans l'ordre. Lancez-le depuis la racine du dépôt :
 
+```bash
+# PostgreSQL
+psql -U <utilisateur> -d <base> -f Initialisation/Init_psql.sql
+
+# MySQL
+mysql -u <utilisateur> -p <base> < Initialisation/Init_sql.sql
+
+# Oracle (SQL*Plus)
+sqlplus <utilisateur>@<service> @Initialisation/init_oracle.sql
+```
+
+Pour repartir d'une base vide, exécutez d'abord le script du dossier `Nettoyage/` correspondant à votre SGBD.
+
+---
+
+## Vérification et limites des données
+
+Les pays hôtes, le nombre d'équipes, les vainqueurs, les finalistes et les scores des finales ont été vérifiés par rapport à Wikipédia. Le seul écart concerne la troisième place de 1991 : aucun match pour la troisième place n'a été joué cette année-là, et la base classe donc la Nouvelle-Zélande et la France ex æquo.
+
+Limites connues :
 - 367 dates de naissance manquantes ;
-- 19 prénoms réduits à une initiale ;
-- feuilles de match de 1991 incomplètes ;
-- l'équipe Scottish Students n'a pas de joueuses ;
-- 26 matchs enregistrés pour 1994, alors que 31 ont été joués.
+- 19 prénoms réduits à leur initiale ;
+- feuilles de match incomplètes pour l'édition 1991 ;
+- aucune joueuse enregistrée pour l'équipe Scottish Students ;
+- 26 matchs sur 31 enregistrés pour l'édition 1994.
 
-Les pays hôtes, nombres d'équipes, vainqueurs, finalistes et scores de finale des 10 éditions ont été comparés à la page Wikipédia de la compétition : ils concordent. Le seul écart est la 3e place de 1991 (pas de match de classement) : la base donne la Nouvelle-Zélande et la France ex æquo.
+---
 
 ## Rapports
 
-- `Rapports/P03_Corrige.pdf` : modèle relationnel et choix de conception.
-- `Rapports/P03_EA.pdf` : modèle entité/association, règles de cohérence et limites des données.
+- [`Rapports/P03_Corrige.pdf`](Rapports/P03_Corrige.pdf) : modèle relationnel et choix de conception
+- [`Rapports/P03_EA.pdf`](Rapports/P03_EA.pdf) : modèle entité/association, règles de cohérence et limites des données
 
-## Versions du dépôt
+---
 
-Les tags `etape2`, `etape3` et `etape4` marquent respectivement la création et l'insertion, les requêtes, puis les vues, fonctions, procédures et triggers.
+## Versions
+
+| Tag | Contenu |
+| --- | --- |
+| `etape2` | Création et insertion |
+| `etape3` | Requêtes |
+| `etape4` | Vues, fonctions, procédures et triggers |
