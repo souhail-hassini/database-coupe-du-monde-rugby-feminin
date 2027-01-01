@@ -1,4 +1,5 @@
-# Base de données de la Coupe du monde féminine de rugby à XV
+sed -i '1s|.*|![Base de données de la Coupe du monde féminine de rugby à XV](docs/banner_rugby.svg)|' README.md
+head -3 README.md
 
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
